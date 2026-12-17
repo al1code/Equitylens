@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+data/raw/*
+!data/raw/.gitkeep
+data/processed/
+models/*.joblib
+results/predictions.csv
+runs/
+*.log
+*.aux
+*.out
+*.toc
+.streamlit/secrets.toml

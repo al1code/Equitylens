@@ -1,0 +1,41 @@
+,0
+num__ROE,0.042635860450369406
+num__returnOnAssets,0.03958796683888302
+num__ROIC,0.06554221294970924
+num__Profit Margin,0.07665355454153447
+num__Gross Margin,0.11719278538867763
+num__EBIT Margin,-0.05955368880831101
+num__PE ratio,0.013320862563491393
+num__PB ratio,0.035736587449448715
+num__Enterprise Value over EBITDA,0.05140040815351557
+num__Price to Sales Ratio,-0.12702316889696028
+num__Earnings Yield,0.03600848441563476
+num__Debt to Equity,-0.05058176290348809
+num__Debt to Assets,-0.0318655434987609
+num__Interest Coverage,0.0018338081168618526
+num__Net Debt to EBITDA,-0.0014664201686896382
+num__currentRatio,0.02530043175522032
+num__quickRatio,0.02265038158325341
+num__cashRatio,-0.06543637322858278
+num__Revenue Growth,-0.08553011898337746
+num__Asset Growth,-0.08429409185420658
+num__EPS Growth,-0.0061245663827372765
+num__Operating Income Growth,-0.029781615271664945
+num__assetTurnover,0.02312542692547526
+num__inventoryTurnover,-0.013743696654450039
+num__Receivables Turnover,-0.011233308524971007
+num__Free Cash Flow Yield,0.05782048485931495
+num__Free Cash Flow margin,0.030346843262534336
+num__Operating Cash Flow per Share,-0.0036518012910309555
+num__Capex to Revenue,0.053876413946724454
+sector__Sector_Basic Materials,-0.10655491072432471
+sector__Sector_Communication Services,-0.10304482840251161
+sector__Sector_Consumer Cyclical,-0.09265914322177644
+sector__Sector_Consumer Defensive,0.06895321785723861
+sector__Sector_Energy,-0.5967072518834339
+sector__Sector_Financial Services,0.12537480379589927
+sector__Sector_Healthcare,-0.10756088668849995
+sector__Sector_Industrials,-0.01695412050525482
+sector__Sector_Real Estate,0.16721807069903594
+sector__Sector_Technology,0.08327641774868294
+sector__Sector_Utilities,0.6337509919289808

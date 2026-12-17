@@ -1,0 +1,8 @@
+{
+  "Median_baseline": {},
+  "Linear_baseline": {},
+  "Ridge_baseline": {},
+  "KNN_baseline": {},
+  "Forest_baseline": {},
+  "Boost_baseline": {}
+}

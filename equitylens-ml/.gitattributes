@@ -1,0 +1,5 @@
+results/*.csv -text
+results/*.json -text
+models/model_metadata.json -text
+*.joblib binary
+*.png binary

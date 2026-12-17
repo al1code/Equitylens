@@ -1,0 +1,576 @@
+{
+  "train": [
+    2014,
+    2015,
+    2016,
+    2017
+  ],
+  "validation": [
+    2015,
+    2016,
+    2017
+  ],
+  "test": 2018,
+  "price_year": 2019,
+  "criterion": "mean balanced accuracy / mean MAE",
+  "definition": "Class = 1 iff next_year_return > 0, return in percent",
+  "limits": "Historical only. Filing dates, revisions, delistings and ticker continuity unknown.",
+  "versions": {
+    "python": "3.14.5",
+    "sklearn": "1.9.1",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "joblib": "1.6.0"
+  },
+  "classification": {
+    "name": "Forest_optimized",
+    "cv": {
+      "name": "Forest",
+      "mode": "optimized",
+      "mean": 0.5632740417106691,
+      "std": 0.03458279692149232,
+      "train": 0.6748524274258841,
+      "val_2015": 0.5791146555709663,
+      "val_2016": 0.5954256823095151,
+      "val_2017": 0.5152817872515261,
+      "seconds": 9.962558900006115
+    },
+    "target": "Class",
+    "parameters": {
+      "bootstrap": true,
+      "ccp_alpha": 0.0,
+      "class_weight": "balanced",
+      "criterion": "gini",
+      "max_depth": 6,
+      "max_features": "sqrt",
+      "max_leaf_nodes": null,
+      "max_samples": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 20,
+      "min_samples_split": 40,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "n_estimators": 100,
+      "n_jobs": 3,
+      "oob_score": false,
+      "random_state": 42,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "input_types": {
+      "ROE": "float64",
+      "returnOnAssets": "float64",
+      "ROIC": "float64",
+      "Profit Margin": "float64",
+      "Gross Margin": "float64",
+      "EBIT Margin": "float64",
+      "PE ratio": "float64",
+      "PB ratio": "float64",
+      "Enterprise Value over EBITDA": "float64",
+      "Price to Sales Ratio": "float64",
+      "Earnings Yield": "float64",
+      "Debt to Equity": "float64",
+      "Debt to Assets": "float64",
+      "Interest Coverage": "float64",
+      "Net Debt to EBITDA": "float64",
+      "currentRatio": "float64",
+      "quickRatio": "float64",
+      "cashRatio": "float64",
+      "Revenue Growth": "float64",
+      "Asset Growth": "float64",
+      "EPS Growth": "float64",
+      "Operating Income Growth": "float64",
+      "assetTurnover": "float64",
+      "inventoryTurnover": "float64",
+      "Receivables Turnover": "float64",
+      "Free Cash Flow Yield": "float64",
+      "Free Cash Flow margin": "float64",
+      "Operating Cash Flow per Share": "float64",
+      "Capex to Revenue": "float64",
+      "Sector": "string"
+    },
+    "test": {
+      "accuracy": 0.6655282331511839,
+      "balanced_accuracy": 0.6715846252961318,
+      "precision": 0.8249172185430463,
+      "recall": 0.6558078315235275,
+      "f1": 0.7307057745187902,
+      "macro_f1": 0.644716059383156,
+      "roc_auc": 0.7264247949847352,
+      "average_precision": 0.8510905257845968,
+      "brier": 0.22938114260744266,
+      "matrix": [
+        [
+          930,
+          423
+        ],
+        [
+          1046,
+          1993
+        ]
+      ],
+      "report": {
+        "0": {
+          "precision": 0.4706477732793522,
+          "recall": 0.6873614190687362,
+          "f1-score": 0.5587263442475218,
+          "support": 1353.0
+        },
+        "1": {
+          "precision": 0.8249172185430463,
+          "recall": 0.6558078315235275,
+          "f1-score": 0.7307057745187902,
+          "support": 3039.0
+        },
+        "accuracy": 0.6655282331511839,
+        "macro avg": {
+          "precision": 0.6477824959111993,
+          "recall": 0.6715846252961318,
+          "f1-score": 0.644716059383156,
+          "support": 4392.0
+        },
+        "weighted avg": {
+          "precision": 0.7157809345171405,
+          "recall": 0.6655282331511839,
+          "f1-score": 0.6777257724338571,
+          "support": 4392.0
+        }
+      }
+    },
+    "score_type": "raw_probability"
+  },
+  "regression": {
+    "name": "Median_baseline",
+    "cv": {
+      "name": "Median",
+      "mode": "baseline",
+      "mean": 181.40895007538552,
+      "std": 144.1268528218472,
+      "train": 679.588287391562,
+      "val_2015": 122.67581709507121,
+      "val_2016": 379.80698959418646,
+      "val_2017": 41.74404353689882,
+      "seconds": 0.24050630000419915
+    },
+    "target": "next_year_return",
+    "parameters": {
+      "constant": null,
+      "quantile": null,
+      "strategy": "median"
+    },
+    "input_types": {
+      "ROE": "float64",
+      "returnOnAssets": "float64",
+      "ROIC": "float64",
+      "Profit Margin": "float64",
+      "Gross Margin": "float64",
+      "EBIT Margin": "float64",
+      "PE ratio": "float64",
+      "PB ratio": "float64",
+      "Enterprise Value over EBITDA": "float64",
+      "Price to Sales Ratio": "float64",
+      "Earnings Yield": "float64",
+      "Debt to Equity": "float64",
+      "Debt to Assets": "float64",
+      "Interest Coverage": "float64",
+      "Net Debt to EBITDA": "float64",
+      "currentRatio": "float64",
+      "quickRatio": "float64",
+      "cashRatio": "float64",
+      "Revenue Growth": "float64",
+      "Asset Growth": "float64",
+      "EPS Growth": "float64",
+      "Operating Income Growth": "float64",
+      "assetTurnover": "float64",
+      "inventoryTurnover": "float64",
+      "Receivables Turnover": "float64",
+      "Free Cash Flow Yield": "float64",
+      "Free Cash Flow margin": "float64",
+      "Operating Cash Flow per Share": "float64",
+      "Capex to Revenue": "float64",
+      "Sector": "string"
+    },
+    "test": {
+      "mae": 39.88707744916993,
+      "mse": 7213.665261824471,
+      "rmse": 84.93329889875037,
+      "r2": -0.05696822000575419
+    }
+  },
+  "reference": {
+    "Dummy": {
+      "accuracy": 0.6919398907103825,
+      "balanced_accuracy": 0.5,
+      "precision": 0.6919398907103825,
+      "recall": 1.0,
+      "f1": 0.8179249091643117,
+      "macro_f1": 0.40896245458215585,
+      "roc_auc": 0.5,
+      "average_precision": 0.6919398907103825,
+      "brier": 0.24471262242358272,
+      "matrix": [
+        [
+          0,
+          1353
+        ],
+        [
+          0,
+          3039
+        ]
+      ],
+      "report": {
+        "0": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 1353.0
+        },
+        "1": {
+          "precision": 0.6919398907103825,
+          "recall": 1.0,
+          "f1-score": 0.8179249091643117,
+          "support": 3039.0
+        },
+        "accuracy": 0.6919398907103825,
+        "macro avg": {
+          "precision": 0.34596994535519127,
+          "recall": 0.5,
+          "f1-score": 0.40896245458215585,
+          "support": 4392.0
+        },
+        "weighted avg": {
+          "precision": 0.4787808123562961,
+          "recall": 0.6919398907103825,
+          "f1-score": 0.5659548722564534,
+          "support": 4392.0
+        }
+      }
+    },
+    "Logistic": {
+      "accuracy": 0.6609744990892532,
+      "balanced_accuracy": 0.6231893733278175,
+      "precision": 0.7732722143864598,
+      "recall": 0.721618953603159,
+      "f1": 0.7465531914893617,
+      "macro_f1": 0.6173467229361556,
+      "roc_auc": 0.6795422746473718,
+      "average_precision": 0.8083722711543802,
+      "brier": 0.2295188662585839,
+      "matrix": [
+        [
+          710,
+          643
+        ],
+        [
+          846,
+          2193
+        ]
+      ],
+      "report": {
+        "0": {
+          "precision": 0.45629820051413883,
+          "recall": 0.524759793052476,
+          "f1-score": 0.48814025438294945,
+          "support": 1353.0
+        },
+        "1": {
+          "precision": 0.7732722143864598,
+          "recall": 0.721618953603159,
+          "f1-score": 0.7465531914893617,
+          "support": 3039.0
+        },
+        "accuracy": 0.6609744990892532,
+        "macro avg": {
+          "precision": 0.6147852074502993,
+          "recall": 0.6231893733278175,
+          "f1-score": 0.6173467229361556,
+          "support": 4392.0
+        },
+        "weighted avg": {
+          "precision": 0.6756251650309839,
+          "recall": 0.6609744990892532,
+          "f1-score": 0.6669464738425094,
+          "support": 4392.0
+        }
+      }
+    },
+    "KNN": {
+      "accuracy": 0.5771857923497268,
+      "balanced_accuracy": 0.580069955325776,
+      "precision": 0.7571801566579635,
+      "recall": 0.5725567620927937,
+      "f1": 0.6520517144463182,
+      "macro_f1": 0.5566611922971365,
+      "roc_auc": 0.6081924145993682,
+      "average_precision": 0.7570368034353524,
+      "brier": 0.2646539162112933,
+      "matrix": [
+        [
+          795,
+          558
+        ],
+        [
+          1299,
+          1740
+        ]
+      ],
+      "report": {
+        "0": {
+          "precision": 0.37965616045845274,
+          "recall": 0.5875831485587583,
+          "f1-score": 0.46127067014795475,
+          "support": 1353.0
+        },
+        "1": {
+          "precision": 0.7571801566579635,
+          "recall": 0.5725567620927937,
+          "f1-score": 0.6520517144463182,
+          "support": 3039.0
+        },
+        "accuracy": 0.5771857923497268,
+        "macro avg": {
+          "precision": 0.5684181585582081,
+          "recall": 0.580069955325776,
+          "f1-score": 0.5566611922971365,
+          "support": 4392.0
+        },
+        "weighted avg": {
+          "precision": 0.6408800731292891,
+          "recall": 0.5771857923497268,
+          "f1-score": 0.5932796850893769,
+          "support": 4392.0
+        }
+      }
+    },
+    "Tree": {
+      "accuracy": 0.5487249544626593,
+      "balanced_accuracy": 0.5527382752962413,
+      "precision": 0.7360428762840554,
+      "recall": 0.5422836459361632,
+      "f1": 0.6244789693065556,
+      "macro_f1": 0.5295811845962327,
+      "roc_auc": 0.5509575323699033,
+      "average_precision": 0.7142628775167645,
+      "brier": 0.4512600381151954,
+      "matrix": [
+        [
+          762,
+          591
+        ],
+        [
+          1391,
+          1648
+        ]
+      ],
+      "report": {
+        "0": {
+          "precision": 0.35392475615420343,
+          "recall": 0.5631929046563193,
+          "f1-score": 0.43468339988590987,
+          "support": 1353.0
+        },
+        "1": {
+          "precision": 0.7360428762840554,
+          "recall": 0.5422836459361632,
+          "f1-score": 0.6244789693065556,
+          "support": 3039.0
+        },
+        "accuracy": 0.5487249544626593,
+        "macro avg": {
+          "precision": 0.5449838162191294,
+          "recall": 0.5527382752962413,
+          "f1-score": 0.5295811845962327,
+          "support": 4392.0
+        },
+        "weighted avg": {
+          "precision": 0.6183275264353101,
+          "recall": 0.5487249544626593,
+          "f1-score": 0.5660105254481462,
+          "support": 4392.0
+        }
+      }
+    },
+    "Forest": {
+      "accuracy": 0.5963114754098361,
+      "balanced_accuracy": 0.6164426388946649,
+      "precision": 0.7927844588344126,
+      "recall": 0.5640013162224415,
+      "f1": 0.6591040184579888,
+      "macro_f1": 0.5821336447299712,
+      "roc_auc": 0.6639553019419632,
+      "average_precision": 0.8152120166581105,
+      "brier": 0.23269383696073392,
+      "matrix": [
+        [
+          905,
+          448
+        ],
+        [
+          1325,
+          1714
+        ]
+      ],
+      "report": {
+        "0": {
+          "precision": 0.40582959641255606,
+          "recall": 0.6688839615668883,
+          "f1-score": 0.5051632710019537,
+          "support": 1353.0
+        },
+        "1": {
+          "precision": 0.7927844588344126,
+          "recall": 0.5640013162224415,
+          "f1-score": 0.6591040184579888,
+          "support": 3039.0
+        },
+        "accuracy": 0.5963114754098361,
+        "macro avg": {
+          "precision": 0.5993070276234843,
+          "recall": 0.6164426388946649,
+          "f1-score": 0.5821336447299712,
+          "support": 4392.0
+        },
+        "weighted avg": {
+          "precision": 0.6735791016265866,
+          "recall": 0.596311475409836,
+          "f1-score": 0.6116810149725572,
+          "support": 4392.0
+        }
+      }
+    },
+    "SVM": {
+      "accuracy": 0.6746357012750456,
+      "balanced_accuracy": 0.6437221515713318,
+      "precision": 0.788323782234957,
+      "recall": 0.7242513984863442,
+      "f1": 0.7549305436460299,
+      "macro_f1": 0.6355079402957545,
+      "roc_auc": 0.6923506365997879,
+      "average_precision": 0.8097188415899849,
+      "brier": null,
+      "matrix": [
+        [
+          762,
+          591
+        ],
+        [
+          838,
+          2201
+        ]
+      ],
+      "report": {
+        "0": {
+          "precision": 0.47625,
+          "recall": 0.5631929046563193,
+          "f1-score": 0.5160853369454792,
+          "support": 1353.0
+        },
+        "1": {
+          "precision": 0.788323782234957,
+          "recall": 0.7242513984863442,
+          "f1-score": 0.7549305436460299,
+          "support": 3039.0
+        },
+        "accuracy": 0.6746357012750456,
+        "macro avg": {
+          "precision": 0.6322868911174785,
+          "recall": 0.6437221515713318,
+          "f1-score": 0.6355079402957545,
+          "support": 4392.0
+        },
+        "weighted avg": {
+          "precision": 0.6921862987732319,
+          "recall": 0.6746357012750456,
+          "f1-score": 0.681351863166557,
+          "support": 4392.0
+        }
+      }
+    },
+    "Boost": {
+      "accuracy": 0.648224043715847,
+      "balanced_accuracy": 0.6453440819968641,
+      "precision": 0.8019401778496362,
+      "recall": 0.652846331029944,
+      "f1": 0.7197533103573373,
+      "macro_f1": 0.6237103451817259,
+      "roc_auc": 0.6982558836626686,
+      "average_precision": 0.8311564467970562,
+      "brier": 0.2263538521931524,
+      "matrix": [
+        [
+          863,
+          490
+        ],
+        [
+          1055,
+          1984
+        ]
+      ],
+      "report": {
+        "0": {
+          "precision": 0.4499478623566215,
+          "recall": 0.6378418329637842,
+          "f1-score": 0.5276673800061144,
+          "support": 1353.0
+        },
+        "1": {
+          "precision": 0.8019401778496362,
+          "recall": 0.652846331029944,
+          "f1-score": 0.7197533103573373,
+          "support": 3039.0
+        },
+        "accuracy": 0.648224043715847,
+        "macro avg": {
+          "precision": 0.6259440201031289,
+          "recall": 0.6453440819968641,
+          "f1-score": 0.6237103451817259,
+          "support": 4392.0
+        },
+        "weighted avg": {
+          "precision": 0.6935053866697526,
+          "recall": 0.648224043715847,
+          "f1-score": 0.6605792976603417,
+          "support": 4392.0
+        }
+      }
+    }
+  },
+  "regression_reference": {
+    "Median": {
+      "mae": 39.88707744916993,
+      "mse": 7213.665261824471,
+      "rmse": 84.93329889875037,
+      "r2": -0.05696822000575419
+    },
+    "Linear": {
+      "mae": 1689.8187931700727,
+      "mse": 9127435.568155006,
+      "rmse": 3021.16460461111,
+      "r2": -1336.3796780875296
+    },
+    "Ridge": {
+      "mae": 1686.8533170768987,
+      "mse": 9092483.446508985,
+      "rmse": 3015.3745118159013,
+      "r2": -1331.2583866967123
+    },
+    "KNN": {
+      "mae": 191.16803489706206,
+      "mse": 2044980.1897587315,
+      "rmse": 1430.0280381023065,
+      "r2": -298.63673010378045
+    },
+    "Forest": {
+      "mae": 480.66128549319694,
+      "mse": 20464666.22719413,
+      "rmse": 4523.788923810895,
+      "r2": -2997.5452679153695
+    },
+    "Boost": {
+      "mae": 38.58906675168042,
+      "mse": 7313.516746489279,
+      "rmse": 85.51910164687934,
+      "r2": -0.07159876386667086
+    }
+  }
+}

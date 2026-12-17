@@ -1,0 +1,46 @@
+{
+  "Dummy_baseline": {},
+  "Logistic_baseline": {},
+  "Logistic_optimized": {
+    "model__C": 0.05,
+    "model__class_weight": "balanced",
+    "model__l1_ratio": 0
+  },
+  "KNN_baseline": {},
+  "KNN_optimized": {
+    "model__metric": "manhattan",
+    "model__n_neighbors": 75,
+    "model__weights": "uniform"
+  },
+  "Tree_baseline": {},
+  "Tree_optimized": {
+    "model__class_weight": "balanced",
+    "model__criterion": "entropy",
+    "model__max_depth": 6,
+    "model__min_samples_leaf": 40,
+    "model__min_samples_split": 80
+  },
+  "Forest_baseline": {},
+  "Forest_optimized": {
+    "model__class_weight": "balanced",
+    "model__max_depth": 6,
+    "model__max_features": "sqrt",
+    "model__min_samples_leaf": 20,
+    "model__min_samples_split": 40,
+    "model__n_estimators": 100
+  },
+  "SVM_baseline": {},
+  "SVM_optimized": {
+    "model__C": 1,
+    "model__class_weight": "balanced",
+    "model__gamma": 0.01,
+    "model__kernel": "rbf"
+  },
+  "Boost_baseline": {},
+  "Boost_optimized": {
+    "model__learning_rate": 0.08,
+    "model__max_depth": 3,
+    "model__n_estimators": 80,
+    "model__subsample": 0.7
+  }
+}
