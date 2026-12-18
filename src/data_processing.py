@@ -8,7 +8,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data/raw"
-RUN_ID = os.getenv("EQUITYLENS_RUN", "")
+RUN_ID = os.getenv("STOCKTREND_RUN") or os.getenv("EQUITYLENS_RUN", "")
 if RUN_ID and not re.fullmatch(r"[A-Za-z0-9_-]+", RUN_ID):
     raise ValueError("Geçersiz deney adı")
 RUN = ROOT / "runs" / RUN_ID if RUN_ID else ROOT

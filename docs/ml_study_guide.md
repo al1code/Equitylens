@@ -1,10 +1,10 @@
-# EquityLens ile yazılı sınava hazırlık
+# StockTrend ile yazılı sınava hazırlık
 
 Önce bir şirket-yıl satırını ve hangi gün neyi bilebileceğini çiz. Sonra tahminin nasıl üretildiğini, en son da nasıl ölçüldüğünü açıkla. Aşağıdaki küçük aritmetik alıştırmaları kavramları göstermek içindir. Model performansları proje çıktılarından alınmıştır.
 
 ## 1. Öğrenme türleri
 
-Denetimli öğrenmede her girdiye bir doğru cevap eşlik eder. Sınıflandırmada cevap bir kategori, regresyonda bir sayıdır. EquityLens'te 2018 ROE, borç ve sektör gibi girdiler X; 2019 fiyat değişiminin işareti veya büyüklüğü y olur. Bir satır bir hisse kodunun bir mali yılıdır. 4.980 farklı kod ile 22.076 satır ayrımını açıkla.
+Denetimli öğrenmede her girdiye bir doğru cevap eşlik eder. Sınıflandırmada cevap bir kategori, regresyonda bir sayıdır. StockTrend'de 2018 ROE, borç ve sektör gibi girdiler X; 2019 fiyat değişiminin işareti veya büyüklüğü y olur. Bir satır bir hisse kodunun bir mali yılıdır. 4.980 farklı kod ile 22.076 satır ayrımını açıkla.
 
 Denetimsiz öğrenme verilmiş hedef olmadan yapı arar. PCA varyans yönlerini, K-Means birbirine yakın gözlem gruplarını bulur. K-Means her noktayı en yakın merkeze atar, sonra merkezleri grup ortalamalarıyla günceller. Örneğin 1, 2, 8, 9 için merkezler 1 ve 8 ise ilk grup 1 ve 2, ikinci grup 8 ve 9 olur. Yeni merkezler 1,5 ve 8,5 olur. Kümeler değişmeyince durulur. Kareli uzaklık kullanıldığından ölçek ve uç değerler önemlidir. Küme etiketi otomatik bir fiyat yönü vermez. Bu projede kümeleme uygulanmadı.
 

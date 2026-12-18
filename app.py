@@ -22,7 +22,7 @@ from src.terminal import (
     pipeline_banner, stock_forecast_spotlight,
 )
 
-st.set_page_config(page_title="EquityLens · 2019 ML Tahmin Terminali", page_icon=":material/candlestick_chart:", layout="wide")
+st.set_page_config(page_title="StockTrend · 2019 ML Tahmin Terminali", page_icon=":material/candlestick_chart:", layout="wide")
 skin()
 
 

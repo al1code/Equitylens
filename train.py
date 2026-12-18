@@ -12,7 +12,8 @@ import pandas as pd
 import sklearn
 from threadpoolctl import threadpool_limits
 if __name__ == "__main__":
-    os.environ.setdefault("EQUITYLENS_RUN", datetime.now().strftime("train_%Y%m%d_%H%M%S"))
+    if not os.getenv("STOCKTREND_RUN") and not os.getenv("EQUITYLENS_RUN"):
+        os.environ["STOCKTREND_RUN"] = datetime.now().strftime("train_%Y%m%d_%H%M%S")
 
 from src.data_processing import DEV, TEST, MODELS, OUT, panel, ROOT, RUN, RUN_ID, RAW
 from src.bundle import digest, MODEL_FILES, write_manifest
