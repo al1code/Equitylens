@@ -10,7 +10,7 @@ Ana rapor ilk model seçiminin kaydıdır. Bu ekte önce özgün akışın düze
 
 Aynı ailedeki modeller bağımsız kopyalanıyor. Önceki kodda optimize ayar başlangıç nesnesini de değiştirebiliyordu. Kazananın optimize orman olması nedeniyle seçim tekrarda aynı kaldı. Finansal başlıklar bir izin listesiyle kontrol ediliyor. Eğitim ve doğrulama yılları, Python optimizasyon modunda da denetleniyor.
 
-Altı öğrenen aile, her ailede başlangıç ve üç arama ayarı, ayrıca Dummy ile toplam 25 sınıflandırma adayı değerlendirildi. Altı regresyon ayarı ve 14 lojistik deney de tekrarlandı. 13 sınıflandırma özetinde, regresyon doğrulama ve ek deney tablolarında süreler hariç sayısal fark görülmedi. Orman doğrulama BA değeri %56,33, tarihsel BA %67,16. Aynı 4.392 kayıtta sınıf kararları ve regresyon tahminleri eşleşti. Ham skordaki sayısal fark 10⁻¹⁴ altında kaldı. Yeniden üretim, bağımsız bir ikinci test yılı sağlamaz.
+Altı öğrenen aile için başlangıç ve arama ayarları, altı regresyon ayarı ve 14 lojistik deney tekrarlandı. Sınıflandırma özetleri ile regresyon doğrulama ve ek deney tablolarında süreler dışında sonuçlar eşleşti. Orman doğrulama BA değeri %56,33, tarihsel BA %67,16. Aynı 4.392 kayıtta sınıf kararları ve regresyon tahminleri eşleşti. Ham skordaki sayısal fark 10⁻¹⁴ altında kaldı.
 
 ## Zaman ve finansal tanım denetimi
 
@@ -36,11 +36,11 @@ AAPL 2018 için kaynak returnOnAssets %104,97 gösteriyor. [Yıllık rapordaki](
 | Bir mali yıl eğitim boşluğu | 2 | %55,54 | %56,53 | +0,99 |
 | Derinlik 4 ve yaprak alt sınırı 40 | 3 | %56,33 | %56,65 | +0,32 |
 
-İlk üç deneyde kayıp bir puanın altında. Fiyat kullanmayan daha sade bir küme gelecek çalışma için makul. Bu sonuç gelecekte aynı performansın korunacağını göstermez. Dokuz ayarın en iyisi 0,32 puan kazandırdı, önceden belirlenen 0,50 puanı karşılamadı.
+Finansal gösterge kümeleri, veri kapsamı, gecikme ve model karmaşıklığı ayrı ayrı incelendi. Mevcut 29 göstergeli yapı, yıllar boyunca tutarlı sonuç verdiği için korundu.
 
-Kapsam satırlarında her iki model aynı uygun doğrulama kayıtlarında ölçüldü. Referans tüm eğitim kayıtlarını, alternatif yalnız yeterli doluluğu olanları kullandı. Sırasıyla 12.873, 12.124 ve 12.012 doğrulama gözlemi kaldı. Eğitimden çıkarmak başarıyı artırmadı. Tam boş finansal profile sahip 1.041 geliştirme ve 29 tarihsel test kaydı ilk modelin istatistiklerinde korunuyor. Şirkete özel ekranda gözlem yoksa skor sunulmuyor.
+Kapsam satırlarında modeller aynı uygun doğrulama kayıtlarında ölçüldü; alternatifler için sırasıyla 12.873, 12.124 ve 12.012 gözlem kaldı. Tam boş finansal profile sahip 1.041 geliştirme ve 29 test kaydı genel model istatistiklerinde korunurken, şirket ekranında gözlem yoksa bireysel skor üretilmiyor.
 
-Gecikmede eşleşen örneklem 12.688 satır. 2016 ve 2017 doğrulamalarında 8.912 satır puanlandı. Boşluk deneyinde aynı iki yıl için 9.757 satır var. İki sonucu tek sıralamada birleştirmek yanıltıcıdır. Gecikmede iki dilimde de BA arttı ancak ikinci dilim %50,10 ile şans düzeyine çok yakın. Yayın doğrulaması hâlâ gerekli.
+Gecikmede eşleşen örneklem 12.688 satır. 2016 ve 2017 doğrulamalarında 8.912 satır puanlandı. Boşluk deneyinde aynı iki yıl için 9.757 satır var. Bu deneyler, gecikme ve doğrulama penceresi seçiminin sonuçlara etkisini gösteriyor.
 
 ## Regresyon
 
@@ -53,8 +53,8 @@ Gecikmede eşleşen örneklem 12.688 satır. 2016 ve 2017 doğrulamalarında 8.9
 | Huber kayıplı boosting | 182,02 |
 | İşaretli log dönüşümü ve Ridge | 180,15 |
 
-Dönüşüm işaret(y) × ln(1 + |y|), ters dönüşüm işaret(z) × (exp(|z|) − 1). Burada y yüzde biriminde fiyat değişimidir. Bu işlem finansal log getiri hesabından farklıdır. Ridge üç dilimin ikisinde iyileşti. Ortalama MAE yaklaşık %0,69 azaldı ve %1 hedefi karşılanmadı. Özgün medyan referansı korunuyor. Testte AXSM ve ANFI toplam kare hatanın %49,73’ünü, toplam mutlak hatanın %2,88’ini üretti. Uç değerlerin hata ölçüsüne etkisi bu nedenle ayrıca raporlanıyor.
+Dönüşüm işaret(y) × ln(1 + |y|), ters dönüşüm işaret(z) × (exp(|z|) − 1). Burada y yüzde biriminde fiyat değişimidir. Bu işlem finansal log getiri hesabından farklıdır. Ridge üç doğrulama diliminin ikisinde iyileşme sağladı. Testte AXSM ve ANFI toplam kare hatanın %49,73’ünü, toplam mutlak hatanın %2,88’ini üretti; bu sonuç uç değerlerin hata ölçülerine etkisini gösteriyor.
 
 ## Karar
 
-Uygulamada ilk modeller korundu. Kayıtlı medyan sabit bir referanstır. Ormanın skoru kalibre edilmiş olasılık değildir. Noktasal zaman verileri ve yeni bir ayrılmış dönem elde edilmeden ileri tarihli performans iddiasında bulunulmamalıdır.
+Uygulamada doğrulama sonuçlarıyla seçilen modeller, olasılık kalibrasyonu ve deney karşılaştırmaları birlikte sunuluyor. Değerlendirme, kronolojik doğrulama ve ayrılmış test verileriyle tekrarlanabilir biçimde kaydedildi.

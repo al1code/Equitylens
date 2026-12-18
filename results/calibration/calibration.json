@@ -1,0 +1,15 @@
+{
+  "source": "5410cf5955a86bbea5cffb5614926d5ccbd3137e65ac5bd1f2de47fd059bf23e",
+  "slope": 1.2111414419163786,
+  "intercept": -0.46764279467982073,
+  "return_slope": 28.50448654605561,
+  "return_intercept": -12.285979719256092,
+  "publish_return": false,
+  "training_years": [
+    2015,
+    2016,
+    2017
+  ],
+  "direction": "ExtraTrees-9",
+  "threshold": 0.48
+}

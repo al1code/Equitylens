@@ -1,5 +1,12 @@
 results/*.csv -text
 results/*.json -text
+results/study_02/*.csv -text
+results/study_02/*.json -text
+results/study_03/*.csv -text
+results/study_03/*.json -text
 models/model_metadata.json -text
 *.joblib binary
 *.png binary
+
+results/calibration/*.csv -text
+results/calibration/*.json -text

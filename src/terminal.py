@@ -1,4 +1,3 @@
-"""Tarihsel piyasa özetinde ve ML tahmin terminalinde ortak arayüz bileşenleri."""
 import base64
 from html import escape
 from pathlib import Path
@@ -110,96 +109,54 @@ def _fmt(val, fmt):
     return format(val, fmt).replace(".", ",")
 
 
-def pipeline_banner(total_test, model_meta):
-    m = model_meta["test"]
+def pipeline_banner(predictions, cv):
+    correct = predictions.prediction.eq(predictions.Class)
+    def percent(value):
+        return "%" + _fmt(100*value, ".2f")
+    figures = [
+        ("2019 doğruluğu", percent(correct.mean()), f"{number(int(correct.sum()))} / {number(len(correct))} doğru"),
+        ("Dengeli doğruluk", percent(correct.groupby(predictions.Class).mean().mean()), "İki sınıf eşit ağırlıklı"),
+    ]
+    if cv is not None:
+        figures.append(("Önceki yıllar", percent(cv.accuracy.mean()), "2016–2018 ortalaması"))
+    cells = "".join(f"<div><small>{label}</small><strong>{value}</strong><span>{note}</span></div>"
+                    for label,value,note in figures)
+    st.html(f'<div class="el-pipeline">{cells}</div>')
+
+
+def stock_forecast_spotlight(item, row, chance, threshold):
+    ticker = escape(str(item.ticker))
+    sector = escape(SECTORS.get(item.Sector,"—"))
+    observed = int(item.observed)
+    direction,verdict,color = "Tahmin üretilmiyor","Yıllık değişim",""
+    visual = '<div class="el-spot-sub">Olasılık hesaplanamadı</div>'
+    note = "Bu model için kalibrasyon yok."
+    if not observed:
+        note = "2018 mali verileri eksik."
+    else:
+        direction = "↗ Yükseliş" if row.prediction else "Yatay / düşüş"
+        color = "el-up" if row.prediction else "el-down"
+        verdict = "✓ Yön doğru" if row.prediction==item.Class else "✕ Yön yanlış"
+        if chance is not None:
+            up = round(100*chance,1)
+            visual = (
+                f'<div class="el-prob-values"><strong>%{_fmt(up,".1f")}</strong>'
+                f'<span>Yatay / düşüş &nbsp; %{_fmt(100-up,".1f")}</span></div>'
+                f'<div class="el-prob-meter"><i style="width:{up:.1f}%"></i></div>'
+            )
+            note = "Olasılık, fiyatın artma ihtimalini gösterir. Artışın büyüklüğünü tahmin etmez."
+            if (chance>.5)!=bool(row.prediction):
+                note = f'Model yalnızca %{_fmt(100*threshold,".2f")} üzerindeki olasılıklarda yükseliş tahmin eder.'
+            note += " Kalibrasyon 2019’da olasılık hatasını azaltmadı."
     st.html(
-        f'<div class="el-pipeline">'
-        f'<div><small>1 · Eğitim (2014–2017)</small>'
-        f'<strong>Geçmiş Bilançolar</strong>'
-        f'<span>Model yalnızca geçmiş yıllarla eğitildi.</span></div>'
-        f'<div><small>2 · Test Havuzu (2018)</small>'
-        f'<strong>{number(total_test)} Hisse</strong>'
-        f'<span>Seçilen hissenin 2018 mali verileri kullanılır.</span></div>'
-        f'<div><small>3 · Tahmin (2019)</small>'
-        f'<strong>{escape(model_meta["name"])} · %{_fmt(100*m["balanced_accuracy"], ".1f")} Başarı</strong>'
-        f'<span>2019 fiyat yönü ve model güven skoru.</span></div>'
-        f'</div>'
-    )
-
-
-def _confidence_tier(score):
-    dist = abs(float(score) - 0.50)
-    if dist >= 0.12:
-        return "Yüksek güven", "el-up" if score >= 0.50 else "el-down"
-    if dist >= 0.05:
-        return "Orta güven", ""
-    return "Sınırda (düşük güven)", ""
-
-
-def stock_forecast_spotlight(item, pred_df):
-    ticker = str(item.ticker)
-    sector = SECTORS.get(item.Sector, "—")
-    obs = int(item.observed)
-    obs_note = (
-        f"{obs}/29 mali gösterge mevcut"
-        if obs >= 24
-        else (f"Kısmi veri: {obs}/29 gösterge (eksikler medyanla dolar)" if obs > 0 else "Mali veri yok (0/29)")
-    )
-    if obs == 0 or pred_df.empty:
-        st.html(
-            f'<div class="el-spotlight">'
-            f'<div><small>Seçili Hisse · 2018 Bilançosu</small>'
-            f'<div class="el-spot-ticker">{escape(ticker)}</div>'
-            f'<div class="el-spot-sub">{sector} · {obs_note}</div></div>'
-            f'<div><small>2019 Tahmini ve Model Güveni</small>'
-            f'<div class="el-spot-val">Tahmin üretilmiyor</div>'
-            f'<div class="el-spot-sub">2018 mali verileri boş olduğu için güvenilir tahmin yapılmaz.</div></div>'
-            f'<div><small>2019 Gerçekleşen</small>'
-            f'<div class="el-spot-val">{signed(item.next_year_return)}</div>'
-            f'<div class="el-spot-sub">Tarihsel fiyat değişimi</div></div>'
-            f'</div>'
-        )
-        return
-
-    scored = pred_df[["ticker", "score", "prediction", "Class", "next_year_return"]].copy()
-    scored["decile"] = pd.qcut(scored["score"].rank(method="first"), 10, labels=list(range(1, 11)))
-    match = scored[scored["ticker"] == ticker]
-    if match.empty:
-        return
-    prow = match.iloc[0]
-    score = float(prow["score"])
-    pred_pos = int(prow["prediction"]) == 1
-    actual_pos = int(prow["Class"]) == 1
-    dec = int(prow["decile"])
-    dec_df = scored[scored["decile"] == dec]
-    dec_win = 100.0 * dec_df["Class"].mean()
-    hit = pred_pos == actual_pos
-
-    badge = (
-        '<span class="el-badge el-badge-pos">YÜKSELİŞ (POZİTİF)</span>'
-        if pred_pos
-        else '<span class="el-badge el-badge-neg">TEMKİNLİ (POZİTİF DEĞİL)</span>'
-    )
-    hit_badge = (
-        '<span class="el-hit">✓ Model tahmini tuttu</span>'
-        if hit
-        else '<span class="el-miss">✗ Tersi gerçekleşti</span>'
-    )
-    conf_lbl, conf_cls = _confidence_tier(score)
-    st.html(
-        f'<div class="el-spotlight">'
-        f'<div><small>Seçili Hisse · 2018 Bilançosu</small>'
-        f'<div class="el-spot-ticker">{escape(ticker)}</div>'
-        f'<div class="el-spot-sub">{sector}</div>'
-        f'<div class="el-spot-sub">{obs_note}</div></div>'
-        f'<div><small>2019 Model Tahmini &amp; Güveni</small>'
-        f'<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">{badge}'
-        f'<span class="el-spot-val {conf_cls}">{conf_lbl} ({_fmt(score, ".3f")})</span></div>'
-        f'<div class="el-spot-sub">Benzer skorlu hisselerin (<b>D{dec}/10</b>) 2019’da yükselme oranı: <b>%{_fmt(dec_win, ".1f")}</b>.</div></div>'
-        f'<div><small>2019 Gerçekleşen Değişim</small>'
-        f'<div class="el-spot-val">{signed(item.next_year_return)}</div>'
-        f'<div class="el-spot-sub">{hit_badge}</div></div>'
-        f'</div>'
+        f'<section class="el-spotlight">'
+        f'<header><b>{ticker}</b><span>{sector}</span><small>2018 bilançosu · {observed}/29 temel oran</small></header>'
+        f'<div class="el-forecast-row">'
+        f'<div><small>2019 yön tahmini</small><div class="el-spot-val {color}">{direction}</div></div>'
+        f'<div class="el-conviction-inline"><small>Yükseliş olasılığı <em>Deneysel</em></small>{visual}</div>'
+        f'<div><small>2019 gerçekleşen değişim</small><div class="el-spot-val">{signed(item.next_year_return)}</div>'
+        f'<div class="el-verdict">{verdict}</div></div></div>'
+        f'<footer>{note}</footer></section>'
     )
 
 
@@ -230,33 +187,6 @@ def threshold_summary(pred_df, threshold):
     )
 
 
-def ml_hero(model_meta, dummy_meta, pred_df):
-    m = model_meta["test"]
-    pos_n = int((pred_df["prediction"] == 1).sum())
-    neg_n = int((pred_df["prediction"] == 0).sum())
-    total = max(1, len(pred_df))
-    pos_pct = 100.0 * pos_n / total
-    ba_lift = 100.0 * (m["balanced_accuracy"] - dummy_meta["balanced_accuracy"])
-    pos_hit = 100.0 * pred_df.loc[pred_df["prediction"] == 1, "Class"].mean() if pos_n else 0.0
-    neg_hit = 100.0 * (1.0 - pred_df.loc[pred_df["prediction"] == 0, "Class"].mean()) if neg_n else 0.0
-    st.html(
-        f'<div class="el-ml-hero">'
-        f'<div><small>Aktif ML Tahmin Motoru · 2018 → 2019 Test</small>'
-        f'<strong class="el-ml-model">{escape(model_meta["name"])}</strong>'
-        f'<div class="el-ml-sub">Pozitif sinyal: <b>{number(pos_n)}</b> (%{_fmt(pos_pct, ".1f")}) · Negatif: <b>{number(neg_n)}</b></div>'
-        f'<div class="el-signal-bar"><i style="flex:{pos_n}"></i><i style="flex:{neg_n}"></i></div></div>'
-        f'<div><small>Dengeli Doğruluk</small><strong class="el-up">%{_fmt(100*m["balanced_accuracy"], ".2f")}</strong>'
-        f'<div class="el-ml-sub">Referansa göre +{_fmt(ba_lift, ".2f")} puan</div></div>'
-        f'<div><small>ROC-AUC / PR-AUC</small><strong>{_fmt(m["roc_auc"], ".3f")}</strong>'
-        f'<div class="el-ml-sub">Ort. hassasiyet {_fmt(m["average_precision"], ".3f")}</div></div>'
-        f'<div><small>Pozitif Sinyal İsabeti</small><strong class="el-up">%{_fmt(pos_hit, ".1f")}</strong>'
-        f'<div class="el-ml-sub">Precision ({number(m["matrix"][1][1])} / {number(pos_n)})</div></div>'
-        f'<div><small>Düşüş Ayrım İsabeti</small><strong>%{_fmt(neg_hit, ".1f")}</strong>'
-        f'<div class="el-ml-sub">{number(m["matrix"][0][0])} doğru negatif</div></div>'
-        f'</div>'
-    )
-
-
 def ml_signal_table(pred_df, mode, threshold=0.50):
     if mode == "Eşik Üstü Güçlüler":
         pool = pred_df[pred_df["score"] >= threshold]
@@ -272,11 +202,11 @@ def ml_signal_table(pred_df, mode, threshold=0.50):
         badge = (
             '<span class="el-badge el-badge-pos">POZİTİF</span>'
             if is_pos
-            else '<span class="el-badge el-badge-neg">RİSK</span>'
+            else '<span class="el-badge el-badge-neg">YATAY / DÜŞÜŞ</span>'
         )
         score = float(row["score"])
         bar_w = max(4, min(100, int(round(score * 100))))
-        bar_col = "#26a69a" if score >= 0.50 else "#ff5b69"
+        bar_col = "#26a69a" if is_pos else "#ff5b69"
         hit = int(row["prediction"]) == int(row["Class"])
         hit_html = '<span class="el-hit">✓</span>' if hit else '<span class="el-miss">✗</span>'
         ret_ref = float(row["return_prediction"])
@@ -297,18 +227,18 @@ def ml_signal_table(pred_df, mode, threshold=0.50):
     )
 
 
-def ml_conviction_panel(ticker, pred_val, score_val):
+def ml_conviction_panel(ticker, pred_val, score_val, threshold=.5):
     pct = max(2.0, min(98.0, float(score_val) * 100.0))
-    stance = "POZİTİF YÖN SİNYALİ" if pred_val else "TEMKİNLİ / POZİTİF DEĞİL"
+    stance = "YÜKSELİŞ" if pred_val else "YATAY / DÜŞÜŞ"
     cls = "el-up" if pred_val else "el-down"
     st.html(
         f'<div class="el-conviction">'
         f'<div style="display:flex;justify-content:space-between;align-items:center;font:600 11px var(--mono)">'
-        f'<span style="color:var(--cyan)">ML GÜVEN SPEKTRUMU · {escape(ticker)}</span>'
+        f'<span style="color:var(--cyan)">HAM MODEL SKORU · {escape(ticker)}</span>'
         f'<span class="{cls}">{stance} ({score_val:.3f})</span></div>'
-        f'<div class="el-conviction-bar"><div class="el-conviction-pin" style="left:{pct:.1f}%"></div></div>'
+        f'<div class="el-conviction-bar"><i style="position:absolute;left:{threshold*100}%;height:100%;border-left:2px solid white"></i><div class="el-conviction-pin" style="left:{pct:.1f}%"></div></div>'
         f'<div style="display:flex;justify-content:space-between;font:500 10px var(--mono);color:var(--dim)">'
-        f'<span>0.00 (Düşük olasılık)</span><span>Eşik 0.50</span><span>1.00 (Yüksek olasılık)</span></div>'
+        f'<span>0 · Yatay / düşüş</span><span>Karar eşiği {_fmt(threshold, ".2f")} · Skor olasılık değildir</span><span>1 · Yükseliş</span></div>'
         f'</div>'
     )
 
@@ -385,7 +315,6 @@ def overview(data, target, pred_df=None):
     with left.container(border=True):
         pane_head("Sektör Isı Haritası · Medyan Getiri (%)", f"FİYAT YILI {target}")
         heatmap(data, year)
-        st.caption("Renk yoğunluğu sektör medyanının büyüklüğünü gösterir; sıralama seçilen fiyat yılına göredir.")
     with right.container(border=True):
         pane_head(f"Hisse Hareketleri / {target}", "PİYASA AKIŞI")
         mode = (
@@ -398,8 +327,3 @@ def overview(data, target, pred_df=None):
             or "Seçili"
         )
         leaders(rows, mode)
-        st.caption(
-            "Seçili liste sabit izleme grubudur."
-            if mode == "Seçili"
-            else "Kaynakta aşırı fiyat değişimleri bulunur; bölünme/temettü düzeltmeleri doğrulanmamıştır."
-        )

@@ -1,4 +1,3 @@
-"""Önceden tanımlanmış kontrollü deneyler. Yalnız 2014–2017 verileri."""
 import json
 from datetime import datetime
 from time import perf_counter

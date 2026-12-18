@@ -1,4 +1,3 @@
-"""Seçimi değiştirmeyen, yalnız geliştirme yıllarını kullanan ek deneyler."""
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedKFold, GroupKFold
@@ -34,7 +33,6 @@ def run():
     random = StratifiedKFold(3,shuffle=True,random_state=42).split(d,d.Class)
     groups = GroupKFold(3).split(d,d.Class,d.ticker)
     rows.extend([compare(d,random,"random"),compare(d,groups,"group"),compare(d,folds(d,1),"gap")])
-    # t-1 bilançosu ile t+1 performansı. Takvim yılı atlayan ticker'ları eşleştirme.
     prior = d[["ticker","year","Sector"]+BASE].copy()
     prior.year += 1
     joined = d.merge(prior,on=["ticker","year","Sector"],suffixes=("","_lag"),validate="1:1")

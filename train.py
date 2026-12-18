@@ -1,4 +1,3 @@
-"""1. Karşılaştır. 2. Seçimi kaydet. 3. En son test et."""
 import json
 import os
 import sys
@@ -12,7 +11,6 @@ import numpy as np
 import pandas as pd
 import sklearn
 from threadpoolctl import threadpool_limits
-# Kaynak modüller içe aktarılmadan önce ayrı bir çıktı klasörü seç.
 if __name__ == "__main__":
     os.environ.setdefault("EQUITYLENS_RUN", datetime.now().strftime("train_%Y%m%d_%H%M%S"))
 
@@ -84,7 +82,6 @@ def run():
     meta["classification"] = select(dev)
     meta["regression"] = select(dev,True)
     save_json(OUT/"selection.json",meta)
-    # Ancak iki seçim de bittikten sonra test dosyasını yükle.
     all_data = panel((*DEV,TEST),save=True)
     test = all_data.loc[all_data.year == TEST].copy()
     X = inputs(test)

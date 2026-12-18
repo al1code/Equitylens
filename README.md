@@ -10,11 +10,53 @@ Göktuğ Doğan - 1306220120
 
 ABD hisselerinin 2014–2018 yıllarındaki finansal göstergeleriyle izleyen takvim yılının fiyat yönü ve yüzdesel değişimi incelenir. Uygulama tarihsel araştırma içindir. Canlı piyasa verisi, yatırım önerisi veya uygulanabilir portföy testi sunmaz.
 
+## Ana sayfada yükseliş olasılığı
+
+2019 yönü Extra Trees'in 0,48 ham skor eşiğiyle belirlenir. Skorun geçmişteki sınıflarla ilişkisini lojistik regresyonla modellediğimizde bu sınır yaklaşık %52,84 yükseliş olasılığına karşılık gelir. Gösterilen olasılık deneysel bir tahmindir. 2019 yön kararları değişmedi. Gerçekleşen değişim, fiyatın o yıl ne kadar değiştiğidir.
+
+`python calibrate.py` önce 2015–2017 mali yılları için her dilimden önceki yıllarla eğitilen Extra Trees skorlarını üretir. Kalibrasyon ve Huber regresyonu için 2016–2018 fiyat yıllarındaki 13.877 örnek kullanılır. Her ara değerlendirmede yalnız daha eski skorlar kullanılır. 2019 etiketleri dönüşümün eğitimine katılmaz. Model ailesi önceki araştırmada seçildiğinden bu bir tarihsel kontroldür.
+
+[Değerlendirme](results/calibration/metrics.csv) düşük Brier değerinin daha iyi olduğu olasılık ölçümünü ve yüzde puan cinsinden regresyon hatalarını içerir. 2019 Brier hatası 0,22725'ten 0,22943'e yükseldi. Huber modeli skorla yüzde değişim arasındaki ilişkiyi öğrenir. Hisse bazında yayın için bütün karşılaştırma yıllarında medyandan düşük MAE ve pozitif R² aranır. 2019 MAE 38,75 puana inse de R² negatif ve önceki iki yılın hataları medyandan yüksek olduğundan yüzde değişim tahmini yayınlanmadı.
+
+Yeniden üretim çıktıları ayrı bir `runs/calibration_*` klasörüne yazılır. Uygulama yalnızca kayıtlı yön modeliyle eşleşen `results/calibration` dosyalarını kullanır. Dosyalar bulunmadığında veya eşleşmediğinde ham skor olasılık olarak gösterilmez.
+
+## Ana veriyle son karşılaştırma
+
+`python refine.py` ana veri setinde 25 yön ayarını ve medyan dahil yedi regresyon seçeneğini karşılaştırır. 2015–2017 mali yıllarındaki doğrulamada yön modelini değiştirmek için ortalama doğruluğun en az 0,5 puan yükselmesi, üç yılın en az ikisinde kazanım ve dengeli doğruluk ile makro F1 değerlerinin korunması aranır. En düşük yıllık doğruluğun 0,5 puandan fazla düşmesine izin verilmez. Bu koşulların tümünü sağlayan alternatif çıkmadı.
+
+İşaretli log hedefli Ridge (α = 5000), doğrulama MAE değerini 181,41'den 179,59 puana indirdi. 2019'da MAE 39,90 oldu, medyan referansı 39,89 verdi. Bu aday araştırma sonucu olarak saklandı. Ana ekranda yalnız fiyat yönü gösterilir. [Doğrulama](results/refine/summary.csv) · [2019 karşılaştırması](results/refine/history.csv)
+
+## 18 Aralık · 2019 yön tahmini
+
+Ana sayfada bir hisse seçin. 2018 bilançosundan üretilen yön tahmini, gerçekleşen 2019 fiyat değişimi ve 2014–2018 geçmişi birlikte gösterilir. Örneğin 2018 fiyat değişimi 2017 mali kaydının hedefidir. 2018 bilançosundaki hedef 2019 yılına aittir. Fiyat düzeyleri veya gün içi fiyatlar mevcut değildir.
+
+2019 testinde 4.392 kaydın 3.112'si doğru sınıflandırıldı. Ana sayfadaki Extra Trees modeli %70,86 doğruluk ve %65,72 dengeli doğruluk elde etti. Model olasılığı, geçmiş doğrulama dönemlerinden öğrenilen kalibrasyonla gösterilir. Tüm kayıtlar genel ölçümlere dahildir; 29 temel göstergenin tamamı eksik olan hissede bireysel tahmin gösterilmez.
+
+**Seçim ve sınırlar.** [direction.py](direction.py) 2014–2017 mali yıllarında genişleyen eğitim pencereleriyle beş adayın beş eşiğini karşılaştırır. 0,50 eşikli önceki Extra Trees'e göre en az iki yılda ve ortalamada doğruluk artışı, makro F1 kaybı olmaması ve dengeli doğrulukta en fazla 0,5 puan kayıp aranır. Uygun adaylar arasında doğruluk, sonra dengeli doğruluk sıralanır. 2016, 2017 ve 2018 fiyat yıllarındaki doğruluklar sırasıyla %58,35, %67,00 ve %42,78 oldu. Ortalama %56,04. Önceki çalışmaların gördüğü 2019 yılı bağımsız bir ileri dönem testi değildir. Dört tohumda aynı dönemin doğruluğu %70,86–71,38 aralığındadır. Gösterilen tohum 42 olarak korunur.
+
+[Doğrulama](results/study_03/folds.csv) · [Adaylar](results/study_03/summary.csv) · [Tekrarlı eğitim](results/study_03/stability.csv) · [2019](results/study_03/history.json)
+
+Ana ortamda `python direction.py` ayrı bir `runs/direction_*` klasörüne yazar. Ana sayfa `results/study_03` içindeki doğrulanmış sabit sonuçları kullanır. Dosyalar doğrulanamazsa uyarı ile temel modele döner. Özel eğitim koşularında, senaryo ekranında ve temel model raporunda orijinal sınıflandırıcı korunur.
+
 **17 Aralık güncellemesi.** [Deney eki](report/deney_eki.md) · [Deney planı](docs/experiment_plan.md) · [Geliştirme ölçümleri](results/study_01/). İlk modeller korunuyor. Yeni karşılaştırmalar yalnız 2014–2017 verilerini kullandı. 2018 → 2019 daha önce görülmüş tarihsel dönemdir. Tüm göstergeler boşsa şirket ekranında tahmin sunulmaz.
+
+## Yön modeli denetimi
+
+`Baslat.cmd --check` varsayılan pakette temel dosyaları doğrular, ardından güvenilir yerel Extra Trees modelini yükleyip 4.392 skoru yeniden hesaplar. Kod, yıl, hedef, sınıf, karar eşiği ve rapor ölçümleri arşivle eşleşmelidir. Eğitim girdilerine hedef sütunları aktarılmaz. Özel koşular ve olağan başlatma temel paket kontrolünü kullanır. Normal açılışta araştırma sonuçları eksikse mevcut yedek modele dönüş korunur.
+
+`python audit_direction.py` ayrıca bir yıl eski bilançolarla yeniden eğitim yapar. [Gecikme deneyi](results/direction_lag.csv) her iki modelde de yalnız aynı kod ve sektörde ardışık iki yıl bulunan şirketleri kullanır. Her yıl önceki mali yıllarla yeniden eğitim yapılır. Extra Trees ve 0,48 eşiği sabit kalır. İki kolun eğitim ve değerlendirme örneklemleri aynıdır.
+
+| Fiyat yılı | Hisse | Cari bilanço doğruluğu | Bir yıl eski bilanço doğruluğu |
+|---|---:|---:|---:|
+| 2017 | 4.118 | %62,87 | %62,02 |
+| 2018 | 4.794 | %38,07 | %38,65 |
+| 2019 | 4.374 | %71,90 | %71,56 |
+
+Yılların eşit ağırlıklı ortalaması %57,61 ve %57,41. Dengeli doğruluk ortalamaları %56,49 ve %56,31. 2019 satırı farklı bir örneklemde yeniden eğitim içerir ve ana sayfadaki sonucun yerine geçmez. Dönemler arası fark, bilanço gecikmesinin etkisinden daha büyüktür. Kesin açıklama tarihleri bilinmediği ve dönemler daha önce incelendiği için bu çalışma gerçek zamanlı uygulanabilirliği kanıtlamaz.
 
 ## Yeni model deneyi
 
-[İkinci çalışma](docs/study_02.md) kapsamındaki sonuçlar Model laboratuvarında, 2018 mali yılına ait hisse karşılaştırması Model tahmini ekranında yer alır. Kayıtlı sonuçları incelemek için ek paket gerekmez. Varsayılan modeller korunur.
+[İkinci çalışma](docs/study_02.md) kapsamındaki sonuçlar Model laboratuvarında, 2018 mali yılına ait hisse karşılaştırması senaryo ekranında yer alır. Kayıtlı sonuçları incelemek için ek paket gerekmez. Varsayılan modeller korunur.
 
 Ham veriler hazırsa ikinci deneyi bağımsız olarak tekrarlamak için aşağıdaki komutlar kullanılabilir.
 
@@ -77,7 +119,6 @@ Her eğitim diliminde yüksek eksik oranı ve sabitlik denetlenir. Sayısal gös
 
 | Sınıflandırıcı | Başlangıç BA | Arama BA | Arama std. |
 |---|---:|---:|---:|
-| Dummy | 0,5000 | — | — |
 | Logistic Regression | 0,5469 | 0,5410 | 0,0327 |
 | KNN | 0,5362 | 0,5502 | 0,0257 |
 | Decision Tree | 0,5276 | 0,5452 | 0,0328 |
@@ -87,12 +128,7 @@ Her eğitim diliminde yüksek eksik oranı ve sabitlik denetlenir. Sayısal gös
 
 BA dengeli doğruluktur. Arama sonuçları başlangıçtan ayrı tutulur. En yüksek ortalama 100 ağaçlı, derinliği 6 ile sınırlı Random Forest modelindedir.
 
-| 2019 fiyat yılı | Doğruluk | Dengeli doğruluk | Makro F1 | ROC-AUC |
-|---|---:|---:|---:|---:|
-| Çoğunluk | %69,19 | %50,00 | 0,4090 | 0,5000 |
-| Seçilen orman | %66,55 | %67,16 | 0,6447 | 0,7264 |
-
-Sürekli pozitif diyen referansın ham doğruluğu daha yüksektir. Orman her iki sınıfı ayırmada avantaj gösterir. Regresyonda medyan, doğrusal, Ridge, KNN, orman ve boosting karşılaştırıldı. Doğrulama MAE'siyle eğitim medyanı seçildi. Test MAE 39,89 yüzde puan ve R² −0,057 oldu. Sabit tahmin şirketlere özgü bir beklenen getiri sağlamaz.
+2019 testinde seçilen Random Forest modeli %66,55 doğruluk, %67,16 dengeli doğruluk, 0,6447 makro F1 ve 0,7264 ROC-AUC elde etti. Ana sayfa, ayrıca doğrulanan Extra Trees tahminlerini gösterir. Regresyonda medyan, doğrusal, Ridge, KNN, orman ve boosting karşılaştırıldı. Doğrulama MAE'siyle eğitim medyanı seçildi. Test MAE 39,89 yüzde puan ve R² −0,057 oldu.
 
 ![Gerçek test döneminin ROC, PR ve kalibrasyon eğrileri](results/figures/curves.png)
 
@@ -119,6 +155,6 @@ Piyasa özetinde yıllar arasındaki sınıf dengesini inceleyin. Hisse tarayıc
 
 ## Doğrulama ve sınırlar
 
-Python 3.14.5 ile yerel paket önbelleğinden temiz sanal ortam kuruldu. Hazır modellerden geri yükleme ve ham veriden yeniden eğitim doğrulandı. Üç notebook bağımsız Jupyter çekirdeklerinde çalıştırıldı. 27 test, dokuz ekran, filtreleme, CSV içeriği, eksik profil, senaryo sıfırlama, hata türü ve model bütünlüğünü kapsıyor. Yerel Streamlit sağlık kontrolü ve Windows başlatıcısının --check modu denendi. Tarayıcı erişim bağlantısı kurulamadığı için görsel düzen, mobil kullanım, gerçek dosya indirme ve otomatik tarayıcı açılışı doğrulanamadı. İnternetten temiz kurulum ve XeLaTeX derlemesi sınanmadı.
+Python 3.14.5 ile yerel paket önbelleğinden temiz sanal ortam kuruldu. Hazır modellerden geri yükleme ve ham veriden yeniden eğitim doğrulandı. Üç notebook bağımsız Jupyter çekirdeklerinde çalıştırıldı. 43 test, dört ana bölüm, filtreleme, CSV içeriği, eksik profil, senaryo sıfırlama, hata türü ve model bütünlüğünü kapsıyor. Yerel Streamlit sağlık kontrolü ve Windows başlatıcısının --check modu denendi. Tarayıcı erişim bağlantısı kurulamadığı için görsel düzen, mobil kullanım, gerçek dosya indirme ve otomatik tarayıcı açılışı doğrulanamadı. İnternetten temiz kurulum ve XeLaTeX derlemesi sınanmadı.
 
 Ham veri, karar günlükleri, işlenmiş panel, satır tahminleri ve runs/ klasörü yerel kalır. Git için model ağırlıkları dışarıda bırakılır. Ağırlıklar olmadan çalıştırmak için tam yeniden üretimi izleyin. İlk raporun model ve metrikleri özgün sürüme aittir.

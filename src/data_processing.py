@@ -1,4 +1,3 @@
-"""Yıllık dosyaları doğrula. Hedefler yalnızca ilgili dönem açıldığında okunur."""
 import hashlib
 import json
 import os
@@ -25,7 +24,6 @@ def read_year(year, folder=RAW, decisions=None):
     path = folder / f"{year}_Financial_Data.csv"
     if not path.exists():
         raise FileNotFoundError(f"Eksik dosya {path}. Kaggle arşivini data/raw içine açın.")
-    # NA geçerli bir hisse kodu olabilir.
     df = pd.read_csv(path, keep_default_na=False, na_values=["", "NaN", "nan"],
                      dtype={"Unnamed: 0": "string", "Sector": "string"})
     price = f"{year+1} PRICE VAR [%]"

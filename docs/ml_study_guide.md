@@ -55,7 +55,7 @@ Boosting ardışık modellerle hatayı düzeltir. Gradient Boosting kaybın nega
 
 Yüksek bias, karmaşık ilişkiyi yakalayamayan modelde eğitim ve doğrulama hatalarını birlikte artırır. Yüksek variance, veriye duyarlı modelde güçlü eğitim ve zayıf doğrulama sonucuyla görülebilir. Başlangıç ormanı %99,50 eğitim ve %55,24 doğrulama dengeli doğruluğu verdi. Sınırlanan orman %67,49 ve %56,33 verdi. Aradaki fark küçülürken doğrulama biraz arttı.
 
-GridSearchCV tanımlı tüm adayları, RandomizedSearchCV seçilen sayıda örnek ayarı dener. Örneğin dört k değeri ve iki uzaklık tam çarpımla sekiz aday ve üç dilimde 24 eğitim üretir. Projede her öğrenen aile için üç özel ayar ve bir başlangıç koşusu vardır. Altı aile × dört ayar × üç dilim = 72 eğitim. Dummy ile toplam 75. Son yeniden eğitimler bu hesaba dahil değildir.
+GridSearchCV tanımlı tüm adayları, RandomizedSearchCV seçilen sayıda örnek ayarı dener. Örneğin dört k değeri ve iki uzaklık tam çarpımla sekiz aday ve üç dilimde 24 eğitim üretir. Projede her öğrenen aile için üç özel ayar ve bir başlangıç koşusu vardır. Altı aile × dört ayar × üç dilim = 72 eğitim. Son yeniden eğitimler bu hesaba dahil değildir.
 
 Zamansal doğrulama sonraki yılı, GroupKFold görülmemiş şirketleri sınar. Rastgele katmanlı bölme sınıf oranını korur ancak yılları karıştırır. İleriye bakış yanlılığı, 2018 raporu henüz yayımlanmadan 2019 başında kullanılabilir sayıldığında doğar. Fiyat değişimini girdi yapmak doğrudan hedef sızıntısıdır. Test medyanıyla doldurmak da sızıntıdır. Bu nedenle Pipeline her dilimde yeniden fit edilir. Test yalnız transform ve predict görür.
 

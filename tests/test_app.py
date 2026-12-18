@@ -32,23 +32,25 @@ class TestUI(unittest.TestCase):
         self.assertIn("el-pipeline", html_blob)
         self.assertIn("el-spotlight", html_blob)
         self.assertIn("el-conviction", html_blob)
+        self.assertNotIn("Hep yükseliş tahmini", html_blob)
+        self.assertNotIn("%69,19", html_blob)
         md_blob = "\n".join(el.value for el in app.markdown)
         self.assertIn("el-bg-stage", md_blob)
         self.assertIn("el-bg-candles", md_blob)
 
-        # Switch 2018 pool ticker spotlight to MSFT, then to ETE (empty financials guard)
         app.selectbox[0].set_value("MSFT").run()
         self.assertIn("MSFT", "\n".join(el.value for el in app.get("html")))
         app.selectbox[0].set_value("ETE").run()
         self.assertIn("Tahmin üretilmiyor", "\n".join(el.value for el in app.get("html")))
         self.assertEqual(len(app.get("plotly_chart")), 1)
 
-        # Market & Sector mode with candlestick regime chart in workspace 1
         explore = self.open_page(1)
         explore.segmented_control[0].set_value("Piyasa & Sektör").run()
         self.assertFalse(explore.exception)
         candlestick_trace = json.loads(explore.get("plotly_chart")[0].proto.spec)["data"][0]
         self.assertEqual(candlestick_trace["type"], "candlestick")
+        lab = self.open_page(3)
+        self.assertFalse(any("Dummy" in frame.value.astype(str).to_string() for frame in lab.dataframe))
 
     def test_filters(self):
         app = self.open_page(1)

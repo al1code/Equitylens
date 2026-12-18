@@ -1,0 +1,17 @@
+{
+  "name": "ExtraTrees-9",
+  "threshold": 0.48,
+  "years": [
+    2014,
+    2015,
+    2016,
+    2017
+  ],
+  "seed": 42,
+  "inputs": {
+    "2014": "924094824e72babd2412cc05379d2e08b0fba369325ef3e69e0b4c1125cf14ef",
+    "2015": "11765a0f7b6733eb2f9811bafb16791b3cfb6bb5242b027c4430b1ff6e101139",
+    "2016": "238c1237d8be2456643eaff757beb47b373be8ac5376ecfc62618e914443d764",
+    "2017": "bcbdb2310574bdc1b4848f1f62452f7abfd92b0f823bf8b6cd12922224f8ed0d"
+  }
+}

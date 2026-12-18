@@ -10,6 +10,8 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/
 models/*.joblib
+!models/classification_model.joblib
+!models/regression_model.joblib
 results/predictions.csv
 runs/
 *.log

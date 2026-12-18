@@ -1,4 +1,3 @@
-"""Sabit araştırma sonuçları. Uygulama ek eğitim paketlerini yüklemez."""
 import json
 import pandas as pd
 import streamlit as st
@@ -30,7 +29,6 @@ def show_research_prediction(ticker, score, change, table):
     if len(sample)==1:
         with st.expander("2019 · Araştırma modelleriyle karşılaştır"):
             result = sample.iloc[0]
-            st.caption("Aynı 2018 finansallarından üretilmiş arşiv tahminleri. Skorlar kalibre edilmedi.")
             table(pd.DataFrame({"Yön modeli":["Random Forest",candidates["direction"]],
                                 "Ham skor":[score,result["direction_"+candidates["direction"]]],
                                 "Regresyon":["Medyan",candidates["return"]],
@@ -41,7 +39,6 @@ def show_research_lab(table):
     with st.expander("Yeni model karşılaştırması · 2015–2017 doğrulama ve 2019 fiyat sonuçları", expanded=True):
         summary = pd.read_csv(research_dir/"summary.csv")
         history = pd.read_csv(research_dir/"history.csv")
-        st.caption("Üç doğrulama yılı eşit ağırlıklı. Kazanılan yıl sayısı mevcut ormana veya medyana göre hesaplanır. Adaylar araştırma amaçlıdır.")
         left,right=st.columns(2)
         for container, task, title, columns in [
             (left,"direction","Yön tahmini",["name","ba","accuracy","auc","macro_f1"]),
@@ -57,5 +54,4 @@ def show_research_lab(table):
                     table(view.rename(columns={"name":"Model","ba":"Dengeli (%)","accuracy":"Doğruluk (%)",
                         "wins":"Kazanılan yıl","passed":"Eşiği geçti","auc":"AUC","macro_f1":"Makro F1",
                         "mae":"MAE","median_ae":"Medyan mutlak hata","r2":"R²"}).round(4),height="auto")
-        st.caption("Yön için en az 0,5 puan dengeli doğruluk artışı, değişim için en az %1 MAE düşüşü ve her ikisinde en az iki yıl iyileşme aranır. Hatalar yüzde puan cinsinden.")
         st.download_button("Yıllık ölçümleri indir",(research_dir/"folds.csv").read_bytes(),"model_dilimleri.csv","text/csv")

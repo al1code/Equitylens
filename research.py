@@ -1,4 +1,3 @@
-"""Kronolojik aday karşılaştırması. Ana eğitim dosyalarına yazmaz."""
 import argparse
 from datetime import datetime
 import json
@@ -72,7 +71,6 @@ def candidates(packages):
 
 def evaluate(train, valid, packages, save=None, selected=None):
     cls, reg = candidates(packages)
-    # Her görünümde filtre, tamamlama ve ölçekleme yalnız eğitimde öğrenilir.
     both = pd.concat([train,valid], ignore_index=True)
     split = len(train)
     enriched = enrich(both)
@@ -87,7 +85,6 @@ def evaluate(train, valid, packages, save=None, selected=None):
             joblib.dump(prep, save/(key+".joblib"))
     yc = train.Class.to_numpy()
     weights = compute_sample_weight("balanced", yc)
-    # Her mali yılın her sınıfı eşit toplam ağırlık alır.
     annual = compute_sample_weight("balanced", train.year.to_numpy()*2 + yc)
     y = train.next_year_return
     rows = []
@@ -210,7 +207,6 @@ def main():
 
 
 def verify_saved(out, data, test, selected, predictions):
-    """Yerel olarak yeni üretilen dosyalardan tüm tahminleri tekrar hesapla."""
     combined = pd.concat([data,test],ignore_index=True)
     features = enrich(combined).iloc[len(data):]
     for task,ref in [("direction","Forest"),("return","Median")]:

@@ -1,4 +1,3 @@
-"""EquityLens • streamlit run app.py"""
 import json
 import joblib
 import numpy as np
@@ -16,6 +15,7 @@ from src.visualization import (
 )
 
 from src.research_ui import research_available, show_research_lab, show_research_prediction
+from src.home import combine, direction_archive, show_history, calibration_for, probability, model_details
 from src.terminal import (
     brand, skin, instrument, overview, number,
     pane_head, ml_signal_table, ml_conviction_panel,
@@ -122,13 +122,27 @@ except (OSError, ValueError, ImportError, EOFError, KeyError) as error:
 model = meta["classification"]
 has_research = not RUN_ID and research_available()
 m = model["test"]
-dummy = meta["reference"]["Dummy"]
+home_name = model["name"]
+threshold = .5
+cv = None
+if page == pages[0]:
+    baseline = get("predictions")
+    pred_all = baseline
+    if not RUN_ID:
+        try:
+            choice, archived, cv = direction_archive()
+            pred_all = combine(baseline, choice, archived)
+            threshold = choice["threshold"]
+            home_name = "Extra Trees"
+        except (OSError, ValueError, KeyError, TypeError):
+            cv = None
+            st.warning("Yeni deney doğrulanamadı. Ana sayfada temel model gösteriliyor.")
 
 section = "2019 ML TAHMİNİ" if page in [pages[0], pages[2]] else ("HİSSE ANALİZİ" if page == pages[1] else "MODEL KANITLARI")
 st.html(
     f'<div class="el-line">'
-    f'<span><strong>NYSE / NASDAQ</strong> &nbsp; / &nbsp; {section} &nbsp; '
-    f'<span class="el-tag el-tag-ml">MODEL: {model["name"]}</span></span>'
+    f'<span><strong>ABD HİSSELERİ</strong> &nbsp; / &nbsp; {section} &nbsp; '
+    f'<span class="el-tag el-tag-ml">MODEL: {home_name}</span></span>'
     f'<span>EĞİTİM <b>2014–2017</b> &nbsp; / &nbsp; TEST <b>2018 → 2019</b></span>'
     f'</div>'
 )
@@ -136,8 +150,9 @@ st.html(
 if page == pages[0]:
     head_l, head_r = st.columns([1.6, 1], vertical_alignment="bottom")
     head_l.title(page)
+    head_l.caption(f"{home_name}, 2018 finansal verilerinden hissenin 2019’da yükselip yükselmeyeceğini tahmin eder.")
     test_rows = data[data.year == TEST]
-    home_ticker = ticker_select(test_rows, container=head_r, label="2018 havuzundan hisse seçin", key="home_ticker")
+    home_ticker = ticker_select(test_rows, container=head_r, label="Hisse seç", key="home_ticker")
 elif page in [pages[1], pages[2]]:
     year = st.sidebar.selectbox("Finansal yıl", sorted(data.year.unique(), reverse=True))
     current = data[data.year == year]
@@ -153,36 +168,49 @@ else:
 with st.sidebar:
     st.caption("Tarihsel ML araştırması · Yatırım tavsiyesi içermez.")
     with st.expander("Kaynak ve yöntem"):
-        st.caption(f"Koşu · {RUN_ID or 'Temel model'}")
         st.caption("2014–2017 eğitim, 2018→2019 ayrılmış test dönemidir. Bilanço açıklanma günleri doğrulanmadı.")
         st.link_button("Kaggle veri kartı", "https://www.kaggle.com/datasets/cnic92/200-financial-indicators-of-us-stocks-20142018")
 
 
 if page == pages[0]:
-    pred_path = OUT / "predictions.csv"
-    pred_all = pd.read_csv(pred_path, keep_default_na=False) if pred_path.exists() else pd.DataFrame()
-
-    pipeline_banner(len(test_rows), model)
-
     home_item = test_rows[test_rows.ticker == home_ticker].iloc[0]
-    stock_forecast_spotlight(home_item, pred_all)
-    if home_item.observed > 0 and not pred_all.empty:
-        match = pred_all[pred_all.ticker == home_ticker]
-        if not match.empty:
-            ml_conviction_panel(home_ticker, int(match.iloc[0]["prediction"]), float(match.iloc[0]["score"]))
-    if home_item["PE ratio"] == 0 and home_item["Net Income"] < 0:
-        st.caption("Not: Zarar döneminde kaynak F/K sıfır girilmiştir; düşük değerleme anlamına gelmez.")
+    home_row = pred_all.loc[pred_all.ticker==home_ticker].iloc[0]
+    calibration = chance = decision_level = None
+    if cv is not None and home_item.observed:
+        try:
+            calibration = calibration_for(choice)
+            chance = probability(home_row.score,calibration[0])
+            decision_level = probability(threshold,calibration[0])
+        except (OSError,ValueError,KeyError,TypeError):
+            calibration = chance = decision_level = None
+    stock_forecast_spotlight(home_item,home_row,chance,decision_level)
+    model_details(home_item,home_row,threshold,calibration,home_name)
+    with st.container(border=True):
+        show_history(data,home_ticker)
 
-    if not pred_all.empty:
+    pane_head("Model performansı", home_name)
+    pipeline_banner(pred_all, cv)
+    if cv is not None:
+        with st.expander("Model yıllara göre ne kadar başarılı?"):
+            rows = cv[["year","accuracy","ba"]].copy()
+            rows["year"] = (rows.year+1).astype(str)
+            rows = rows.reset_index(drop=True)
+            for label, frame in [("2019 · Extra Trees",pred_all),("2019 · Random Forest",baseline)]:
+                correct = frame.prediction.eq(frame.Class)
+                rows.loc[len(rows)] = [label,correct.mean(),correct.groupby(frame.Class).mean().mean()]
+            rows[["accuracy","ba"]] *= 100
+            table(rows.rename(columns={"year":"Fiyat yılı","accuracy":"Doğruluk (%)","ba":"Dengeli doğruluk (%)"}).round(2))
+            if has_research and home_item.observed>0:
+                show_research_prediction(home_ticker, float(baseline.loc[baseline.ticker==home_ticker,"score"].item()),
+                                         float(baseline.loc[baseline.ticker==home_ticker,"return_prediction"].item()),table)
+    with st.expander("Skor dağılımı ve izleme listesi"):
         left_col, right_col = st.columns([1.05, 1.2])
         with left_col.container(border=True):
-            pane_head("Güven Skoru Ne Kadar Güvenilir?", "10 DİLİM (2019)")
+            pane_head("Skora göre yükselen hisselerin payı", "10 DİLİM (2019)")
             ml_lift_chart(pred_all, height=300)
-            st.caption("Modelin daha yüksek skor (D8–D10) verdiği hisselerde 2019 yükselme oranı belirgin biçimde artar.")
         with right_col.container(border=True):
             pane_head("Öne Çıkan Hisselerde 2019 Tahminleri", "ÖRNEK İZLEME LİSTESİ")
             ml_signal_table(pred_all, "İzleme Listesi")
-            st.caption("Diğer 4.392 hissenin tümü için yukarıdaki kutudan arama yapabilir veya sol menüden tarayıcıya geçebilirsiniz.")
 
 
 elif page == pages[1]:
@@ -234,7 +262,6 @@ elif page == pages[1]:
                 "currentRatio": "Cari oran", "Market Cap": "Piyasa değeri", "PB ratio": "PD/DD",
                 "Revenue Growth (%)": "Satış büyümesi (%)", "Profit Margin (%)": "Net marj (%)",
                 "Free Cash Flow Yield (%)": "Serbest nakit getirisi (%)"})
-            st.caption("Tablo üç ondalık basamağa yuvarlanır. CSV filtrelenmiş kayıtları tam hassasiyetle içerir.")
             st.download_button("CSV indir", view.to_csv(index=False).encode("utf-8-sig"), f"tarama-{year}.csv", "text/csv")
 
     elif submode == "Şirket analizi":
@@ -264,7 +291,6 @@ elif page == pages[1]:
         with ratios.container(border=True):
             pane_head(f"{group} / {year}", "SEKTÖR KIYASLAMASI")
             table(pd.DataFrame([{"Gösterge": indicator(c), ticker: value(c, item[c]), "Sektör medyanı": value(c, peers[c].median())} for c in GROUPS[group]]))
-        st.caption("Eksik yıllarda çizgi kesilir. Ticker sürekliliği kesin değildir.")
 
     elif submode == "Karşılaştırma":
         period(year)
@@ -282,7 +308,7 @@ elif page == pages[1]:
             scores.loc[usable, "Ham skor"] = s
             scores.loc[usable, "Sınıf"] = np.where(pred == 1, "Pozitif", "Pozitif değil")
         table(scores)
-        st.caption("Ham skorlar kalibre edilmedi. Kaynak ROA tanımı ve zarar döneminde sıfır P/E yorumu belirsiz.")
+        st.caption("Ham skor, olasılık değildir.")
         selected = st.selectbox("Gösterge grubu", list(GROUPS), key="cmp_group")
         ratios = {"Gösterge": [indicator(c) for c in GROUPS[selected]]}
         for _, cmp_item in rows.iterrows():
@@ -294,7 +320,6 @@ elif page == pages[1]:
         label = indicator(field) + (" (%)" if field in PCT else " · ham")
         rows[label] = rows[field] * (100 if field in PCT else 1)
         chart(rows, "ticker", label)
-        st.caption("Sektör ortalamaları gözlenen ham değerlerden hesaplanır ve uç değerlere duyarlıdır.")
 
     else:
         target = int(year) + 1
@@ -309,15 +334,12 @@ elif page == pages[1]:
         with a.container(border=True):
             pane_head("Yıllık Getiri Rejimi · Mum Grafiği", "MEDYAN & P25–P75")
             return_candlestick_chart(data, height=255)
-            st.caption("Gövde 0% → medyan getiri, fitiller P25–P75 dağılımını gösterir.")
         with b.container(border=True):
             pane_head("Fiyatı Yükselen Hisselerin Payı", "% POZİTİF")
             chart(annual, "Hedef yıl", "Pozitif (%)", height=255, ref_line=50.0, ref_label="%50")
-            st.caption("Yatay eksen hedef fiyat yılını gösterir.")
         with c.container(border=True):
             pane_head("Medyan Fiyat Değişimi", "YILLIK %")
             chart(annual, "Hedef yıl", "Medyan (%)", "line", BLUE, height=255)
-            st.caption("Medyan, uç getirilerin ortalamaya etkisini azaltır.")
 
 
 elif page == pages[2]:
@@ -333,7 +355,7 @@ elif page == pages[2]:
     metrics([("Yön", "Pozitif" if pred[0] else "Pozitif değil"), ("Ham skor", f"{s[0]:.3f}"),
              ("Gerçek değişim", f"%{item.next_year_return:.2f}"), ("Regresyon referansı", f"%{r[0]:.2f}")])
     ml_conviction_panel(ticker, pred[0], s[0])
-    st.info(f"{model['name']} · 2014–2017 eğitimi. Ham skor kalibre edilmedi. Regresyonda seçilen {meta['regression']['name']} tüm hisselere aynı eğitim medyanını verir.")
+    st.info(f"{model['name']} · 2014–2017 eğitimi. Ham skor kalibre edilmedi.")
     if year == TEST and has_research:
         show_research_prediction(ticker, s[0], r[0], table)
 
@@ -346,7 +368,6 @@ elif page == pages[2]:
             st.warning("Başlangıç değeri eksik. Başka bir gösterge seçin.")
         else:
             scenario_key = f"scenario_{ticker}_{year}_{field}"
-            st.caption(f"Başlangıç · {value(field, item[field])}")
             if st.button("Varsayımı sıfırla") or scenario_key not in st.session_state:
                 st.session_state[scenario_key] = float(k * item[field])
             new = st.number_input("Varsayım" + (" (%)" if k == 100 else " (kat)"), value=None,
@@ -376,7 +397,6 @@ elif page == pages[2]:
                     st.caption("Diğer oranlar sabit tutuldu. Muhasebe eşitlikleri korunmayabilir; bu deney nedensel bir stres testi değildir.")
     with obs_col.container(border=True):
         pane_head("Girdi Bilanço Oranları (29 Gösterge)", f"{int(item.observed)}/29 DOLU")
-        st.caption(f"{row[BASE].isna().sum(axis=1).iloc[0]} eksik gösterge için eğitim medyanları kullanılır.")
         table(pd.DataFrame([{"Gösterge": indicator(c), "Gözlem": value(c, item[c])} for c in BASE]), height=360)
 
 
@@ -388,7 +408,6 @@ else:
     ])
     with perf_tab:
         pred_tbl = get("predictions")
-        st.caption("2018 finansalları → 2019 fiyat değişimi · Test sonuçları işlem maliyeti ve temettü içermez.")
         metrics([("Kayıt", len(pred_tbl)), ("Doğru", int((pred_tbl.Class == pred_tbl.prediction).sum())),
                  ("Yanlış pozitif", m["matrix"][0][1]), ("Kaçan pozitif", m["matrix"][1][0])])
         c_mat, c_cmp = st.columns([0.9, 1.4])
@@ -397,11 +416,11 @@ else:
             st.dataframe(pd.DataFrame(m["matrix"], index=["Gerçek 0", "Gerçek 1"], columns=["Tahmin 0", "Tahmin 1"]))
         with c_cmp:
             st.subheader("Model aileleri · 2019 test")
-            tbl = {**meta["reference"], model["name"]: m}
+            tbl = {name: metrics for name, metrics in meta["reference"].items() if name != "Dummy"}
+            tbl[model["name"]] = m
             st.dataframe(pd.DataFrame(tbl).T.drop(columns=["matrix", "report"]).astype(float).round(4))
         if not interactive_curves_charts(pred_tbl, meta):
             figure("curves")
-        st.caption("Kesikli çizgiler ROC için rastgele sıralamayı, PR için pozitif payını ve kalibrasyon için kusursuz uyumu gösterir.")
         with st.expander("Sınıf raporu"):
             st.json(m["report"])
         if (OUT / "subgroups.csv").exists():
@@ -420,25 +439,23 @@ else:
             "prediction": "Tahmin", "Class": "Gerçek", "score": "Ham skor", "return_prediction": "Referans (%)"})
 
     with cv_tab:
-        st.info("2015, 2016 ve 2017 finansal yıllarına ait dengeli doğrulukların ortalaması en yüksek olan aday seçildi. Her adımda önceki yılların tümü eğitimde.")
-        scores = get("model_comparison").sort_values("mean", ascending=False)
+        scores = get("model_comparison")
+        scores = scores[scores.name != "Dummy"].sort_values("mean", ascending=False)
         cv_comparison_chart(scores, height=295)
-        st.caption("Her yıl eşit ağırlıklı. Optimize sütunu yalnız o ailedeki en iyi ayarı gösterir.")
         table(scores.assign(fark=scores.train - scores["mean"]).round(4))
         with st.expander("Aday ayarları ve eğitim farkı"):
             directory = OUT if RUN_ID else ROOT / "results/study_01"
-            st.caption("Yeniden üretim · Tam parametreler ve dilim ortalamaları.")
             for target_name, title in [("classification", "Sınıflandırma · BA"), ("regression", "Regresyon · MAE")]:
                 path = directory / (target_name + "_candidates.json")
                 if path.exists():
                     candidates = pd.DataFrame(json.loads(path.read_text(encoding="utf8")))
+                    candidates = candidates[candidates.name != "Dummy"]
                     candidates["parameters"] = candidates.parameters.map(json.dumps)
                     st.write(title)
                     table(candidates.drop(columns="params").round(5))
         with st.expander("GridSearchCV ile seçilen ayarlar"):
             st.json(json.loads((OUT / "best_parameters.json").read_text(encoding="utf8")))
         if (OUT / "learning.csv").exists():
-            st.caption("Lojistik regresyon · eğitim büyüklüğü ve yıllara göre doğrulama")
             table(get("learning"))
 
     with imp_tab:
@@ -448,8 +465,6 @@ else:
             with st.container(border=True):
                 pane_head("Permütasyon Önem Sıralaması · 2018 Test Girdileri", model["name"])
                 importance_chart(imp, top_n=18, height=450)
-            st.caption(f"{model['name']} · Dengeli doğruluk kaybı · 2018 girdilerinde beş karıştırma.")
-            st.write("Sektör bilgisinin bozulması modelin performansını düşürüyor. Sektörel koşullar ve şirketlerin farklı bilanço yapıları birlikte etkili olabilir; bu ilişki nedensellik göstermez.")
             table(imp.round(5))
         else:
             st.info("Bu koşuda önem tablosu bulunamadı.")
@@ -458,7 +473,6 @@ else:
         study = ROOT / "results/study_01"
         if (study / "classification.csv").exists() and (study / "regression.csv").exists():
             st.subheader("Duyarlılık deneyleri · 2014–2017")
-            st.caption("Sabit orman, yalnız geliştirme yılları. Her satır kendi referansıyla karşılaştırılır.")
             forest = pd.read_csv(study / "classification.csv")
             group = forest.groupby("experiment").ba.mean()
             pairs = [("Fiyat girdileri hariç", "no_price", "main"), ("Kaynak ROA hariç", "no_roa", "main"),
@@ -469,28 +483,22 @@ else:
             with st.expander("Orman ayarları, kapsam ve dayanıklı regresyon"):
                 table(forest.round(4))
                 robust = pd.read_csv(study / "regression.csv")
-                st.caption("MAE ve RMSE yüzde puan. Bütün değerlendirmeler özgün ölçekte.")
                 st.dataframe(robust.groupby("experiment")[["mae", "rmse", "r2"]].mean().round(3), width="stretch")
         if (OUT / "experiments.csv").exists():
             st.subheader("Lojistik regresyon deneyleri")
             table(get("experiments"))
-            st.caption("random yılları karıştırır, group hisse kodlarını ayırır. matched ve lag aynı şirket-yıl alt kümesini kullanır.")
         dev_slice = data[data.year < TEST]
         if not interactive_histograms(dev_slice):
             figure("histograms")
-        st.caption("Aşırı kuyrukları saklamadan merkezi incelemek için %1–99 aralığı kullanıldı.")
         if not interactive_boxes(dev_slice):
             figure("boxes")
-        st.caption("Kutu medyanı ve orta %50’yi gösterir.")
         spearman_path = OUT / "spearman.csv"
         if not (spearman_path.exists() and interactive_correlation(pd.read_csv(spearman_path, index_col=0))):
             figure("correlation")
 
     with regr_tab:
-        st.caption("Doğrulamada MAE en düşük model seçildi. Test sonuçları bu tercihi değiştirmedi.")
         table(get("regression_cv").round(3))
         st.dataframe(pd.DataFrame(meta["regression_reference"]).T.round(3))
         pred_file = OUT / "predictions.csv"
         if not (pred_file.exists() and interactive_residuals_charts(pd.read_csv(pred_file, keep_default_na=False))):
             figure("residuals")
-        st.caption("Simetrik log ölçeği kullanıldı. Sabit medyan tahmin yüzünden artıklar tek dikey çizgi üzerindedir.")

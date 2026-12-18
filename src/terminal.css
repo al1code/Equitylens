@@ -19,7 +19,6 @@
   --mono: "Cascadia Mono", "JetBrains Mono", "Consolas", "SFMono-Regular", monospace;
 }
 
-/* Fixed vivid multi-layer TradingView financial center + candlestick backdrop */
 .el-bg-stage {
   position: fixed;
   inset: 0;
@@ -88,7 +87,6 @@
   gap: 0.65rem;
 }
 
-/* Sidebar: TradingView Midnight navigation rail */
 [data-testid="stSidebar"] {
   background: rgba(6, 11, 22, 0.88) !important;
   backdrop-filter: blur(14px);
@@ -233,7 +231,6 @@
   border-color: var(--edge);
 }
 
-/* Top TradingView / Exchange Command Strip */
 .el-line {
   display: flex;
   justify-content: space-between;
@@ -275,7 +272,6 @@
   color: #5eead4;
 }
 
-/* Typography */
 .stApp h1 {
   font-size: 1.50rem;
   font-weight: 700;
@@ -307,7 +303,6 @@
   line-height: 1.4;
 }
 
-/* Frosted midnight glass panels: readable data over visible backdrop */
 [data-testid="stVerticalBlockBorderWrapper"] {
   background: var(--surface) !important;
   backdrop-filter: blur(11px);
@@ -341,7 +336,6 @@
   color: var(--cyan);
 }
 
-/* Metrics */
 [data-testid="stMetric"] {
   background: var(--surface);
   backdrop-filter: blur(10px);
@@ -363,7 +357,6 @@
   text-transform: uppercase;
 }
 
-/* Controls & Tabs */
 .stApp [data-baseweb="tab"] {
   font: 600 11.5px var(--mono);
   letter-spacing: 0.05em;
@@ -394,7 +387,6 @@
   background: rgba(8, 14, 26, 0.88);
 }
 
-/* Quote + ML Score Ticker Tape */
 .el-tape {
   display: flex;
   background: rgba(7, 12, 22, 0.82);
@@ -442,160 +434,76 @@
   color: var(--loss-bright);
 }
 
-/* ML Hero Command Strip */
 .el-pipeline {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  background: rgba(8, 14, 26, 0.78);
-  backdrop-filter: blur(10px);
+  grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+  background: rgba(7,16,30,.94);
   border: 1px solid var(--edge);
-  border-radius: 2px;
+  border-radius: 5px;
   overflow: hidden;
 }
-
-.el-pipeline > div {
-  padding: 8px 13px;
-  border-right: 1px solid var(--edge);
-  position: relative;
-}
-
-.el-pipeline > div:last-child {
-  border-right: 0;
-  background: linear-gradient(90deg, rgba(41, 98, 255, 0.14) 0%, rgba(38, 166, 154, 0.12) 100%);
-}
-
-.el-pipeline small {
-  display: block;
-  font: 700 10px/1.3 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cyan);
-}
-
-.el-pipeline strong {
-  display: block;
-  font: 600 13px/1.35 var(--sans);
-  color: var(--text);
-  margin-top: 2px;
-}
-
-.el-pipeline span {
-  display: block;
-  font: 500 11px/1.3 var(--sans);
-  color: var(--dim);
-  margin-top: 2px;
-}
-
 .el-spotlight {
-  display: grid;
-  grid-template-columns: 1.15fr 1.35fr 1fr;
-  background: linear-gradient(135deg, rgba(10, 18, 36, 0.86) 0%, rgba(7, 12, 24, 0.80) 100%);
-  backdrop-filter: blur(12px);
+  background: linear-gradient(110deg,#0e243b 0%,#081423 48%,rgba(9,19,34,.96));
   border: 1px solid var(--edge-strong);
-  border-left: 3px solid var(--accent);
-  border-radius: 2px;
-  box-shadow: 0 10px 26px rgba(3, 6, 14, 0.42);
+  border-radius: 6px;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
 }
-
-.el-spotlight > div {
-  padding: 12px 15px;
-  border-right: 1px solid var(--edge);
-  min-width: 0;
-}
-
-.el-spotlight > div:last-child {
-  border-right: 0;
-}
-
-.el-spotlight small {
-  display: block;
-  font: 600 10px/1.3 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--dim);
-  margin-bottom: 4px;
-}
-
-.el-spot-ticker {
-  font: 700 24px/1.15 var(--mono);
-  color: var(--cyan);
-}
-
-.el-spot-val {
-  font: 700 20px/1.25 var(--mono);
-  color: var(--text);
-}
-
-.el-spot-sub {
-  margin-top: 4px;
-  font: 500 11.5px/1.35 var(--sans);
-  color: var(--dim);
-}
-
-.el-ml-hero {
-  display: grid;
-  grid-template-columns: 1.55fr repeat(4, 1fr);
-  background: linear-gradient(135deg, rgba(10, 18, 34, 0.84) 0%, rgba(7, 12, 24, 0.80) 100%);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--edge-strong);
-  border-top: 2px solid var(--accent);
-  border-radius: 2px;
-  box-shadow: 0 10px 28px rgba(3, 6, 14, 0.42);
-}
-
-.el-ml-hero > div {
-  padding: 10px 14px;
-  border-right: 1px solid var(--edge);
-  min-width: 0;
-}
-
-.el-ml-hero > div:last-child {
-  border-right: 0;
-}
-
-.el-ml-hero small {
-  display: block;
-  font: 600 10px/1.3 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--dim);
-  margin-bottom: 3px;
-}
-
-.el-ml-hero strong {
-  display: block;
-  font: 700 clamp(17px, 1.55vw, 23px)/1.25 var(--mono);
-  color: var(--text);
-}
-
-.el-ml-sub {
-  margin-top: 3px;
-  font: 500 11px/1.3 var(--mono);
-  color: var(--dim);
-}
-
-.el-ml-model {
-  font: 700 15px/1.25 var(--mono) !important;
-  color: var(--cyan) !important;
-}
-
-.el-signal-bar {
+.el-spotlight header {
   display: flex;
-  height: 5px;
-  gap: 2px;
-  margin-top: 6px;
-  background: #060a12;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--edge);
 }
-
-.el-signal-bar i:first-child {
-  background: var(--gain-bright);
+.el-spotlight header b { font: 700 21px var(--mono); color:var(--cyan); }
+.el-spotlight header span { font: 500 14px var(--sans); color: var(--text); }
+.el-spotlight header small { margin: 0 0 0 auto; }
+.el-forecast-row {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  padding: 17px 0;
 }
-
-.el-signal-bar i:last-child {
-  background: var(--loss-bright);
+.el-forecast-row > div { padding: 0 20px; min-width: 0; }
+.el-conviction-inline { border-inline: 1px solid var(--edge-strong); }
+.el-conviction-inline em {
+  color: #f2c477;
+  font: 600 11px var(--sans);
+  margin-left: 6px;
 }
+.el-prob-values { display:flex; gap:6px; align-items:baseline; justify-content:space-between; flex-wrap:wrap; }
+.el-prob-values strong { font: 650 26px var(--mono); color:#42d8b2; }
+.el-prob-values span { font: 500 13px var(--sans); color:#ffa1ac; }
+.el-prob-meter { height:7px; margin-top:9px; background:#ed6978; border-radius:2px; overflow:hidden; }
+.el-prob-meter i { display:block; height:100%; background:#33c7a0; border-right:2px solid #081423; }
+.el-verdict { color:var(--text); font:500 13px var(--sans); margin-top:4px; }
+.el-spotlight footer {
+  padding: 9px 20px;
+  background: rgba(4,10,20,.4);
+  border-top: 1px solid var(--edge);
+  font: 13px/1.45 var(--sans);
+  color:#b6c9df;
+}
+.el-pipeline > div {
+  padding: 13px 18px;
+  min-width: 0;
+  border-right: 1px solid var(--edge);
+}
+.el-pipeline > div:last-child { border-right: 0; }
+.el-spotlight small, .el-pipeline small {
+  display: block;
+  color: var(--dim);
+  font: 600 12px/1.4 var(--sans);
+  margin-bottom: 5px;
+}
+.el-spot-val { font: 650 clamp(20px,1.8vw,28px)/1.25 var(--sans); }
 
-/* Instrument & Market Stats Strips */
+.el-pipeline strong { display: block; font: 600 19px/1.3 var(--mono); }
+.el-pipeline > div:first-child strong { color: var(--cyan); }
+.el-spot-sub, .el-pipeline span { display:block; margin-top:5px; color:var(--dim); font: 12px/1.35 var(--sans); }
+.el-spot-val.el-up, .el-spot-val .el-up { color: #42d8b2; }
+.el-spot-val.el-down, .el-spot-val .el-down { color: #ff7884; }
+
 .el-stats,
 .el-instrument {
   display: flex;
@@ -672,7 +580,6 @@
   font: 600 13.5px var(--mono);
 }
 
-/* Dense Terminal Data Grids */
 .el-scroll {
   overflow: auto;
   scrollbar-width: thin;
@@ -744,7 +651,6 @@
   background: rgba(16, 26, 44, 0.56);
 }
 
-/* Inline ML Conviction Meter & Signal Pill */
 .el-badge {
   display: inline-block;
   padding: 1px 6px;
@@ -796,7 +702,6 @@
   font-weight: 700;
 }
 
-/* Model Tahmini Conviction Meter */
 .el-conviction {
   background: var(--surface);
   backdrop-filter: blur(10px);
@@ -826,14 +731,8 @@
 }
 
 @media (max-width: 1180px) {
-  .el-ml-hero,
-  .el-spotlight,
   .el-pipeline {
     grid-template-columns: repeat(2, 1fr);
-  }
-  .el-ml-hero > div:first-child {
-    grid-column: span 2;
-    border-bottom: 1px solid var(--edge);
   }
 }
 
@@ -852,9 +751,6 @@
     padding: 3.1rem 0.75rem 2rem;
   }
   .el-stats,
-  .el-ml-hero {
-    grid-template-columns: repeat(2, 1fr);
-  }
   .el-instrument {
     gap: 10px 16px;
   }
@@ -870,4 +766,15 @@
 div[data-testid="stAppViewContainer"] .stDeployButton,
 [data-testid="stAppDeployButton"] {
   display: none;
+}
+
+@media (max-width: 760px) {
+  .el-spotlight header { flex-wrap:wrap; gap:6px 12px; padding:10px 12px; }
+  .el-spotlight header small { width:100%; }
+  .el-forecast-row { grid-template-columns: 1fr 1fr; row-gap:14px; padding:12px 0; }
+  .el-forecast-row > div { padding:0 12px; }
+  .el-forecast-row .el-conviction-inline { grid-area:2/1/3/3; border:0; }
+  .el-spotlight footer { padding:8px 12px; }
+  .el-spot-val { font-size:18px; }
+  .el-pipeline > div { padding: 10px; }
 }

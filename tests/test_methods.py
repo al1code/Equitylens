@@ -1,4 +1,3 @@
-"""Veri sürümünden bağımsız yöntem kontrolleri."""
 import unittest
 from unittest.mock import patch
 from pathlib import Path

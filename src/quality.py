@@ -1,4 +1,3 @@
-"""Gözlenen veriyi modelin doldurduğu değerlerden ayıran hesaplar."""
 import numpy as np
 from src.features import BASE
 

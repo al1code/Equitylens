@@ -1,4 +1,3 @@
-"""Grafikler için ortak biçim. İnternet gerektirmeyen alternatif çizim."""
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -157,7 +156,6 @@ def chart(data, x, y, kind="bar", color=GREEN, height=285, ref_line=None, ref_la
 
 
 def ml_lift_chart(pred_df, height=275):
-    """Score-decile realized win-rate chart proving ML ranking separation."""
     if pred_df.empty:
         st.info("Tahmin verisi bulunamadı.")
         return
@@ -202,7 +200,6 @@ def ml_lift_chart(pred_df, height=275):
 
 
 def importance_chart(imp_df, top_n=10, height=275):
-    """Horizontal feature-driver bar chart from permutation importance."""
     if imp_df.empty:
         st.info("Önem verisi bulunamadı.")
         return
@@ -229,7 +226,6 @@ def importance_chart(imp_df, top_n=10, height=275):
 
 
 def return_candlestick_chart(data, height=270):
-    """TradingView candlestick representation of annual market return regimes (0% -> median, P25..P75 wick)."""
     q = data.groupby("year")["next_year_return"].quantile([0.25, 0.50, 0.75]).unstack().reset_index()
     q["Hedef"] = (q["year"] + 1).astype(str)
     if go is not None:
@@ -253,7 +249,6 @@ def return_candlestick_chart(data, height=270):
 
 
 def cv_comparison_chart(scores_df, height=295):
-    """Interactive grouped bar chart for chronological CV model comparison."""
     if go is None:
         summary = scores_df.pivot(index="name", columns="mode", values="mean")
         st.bar_chart(summary, stack=False, y_label="Dengeli doğruluk")
@@ -282,7 +277,6 @@ def cv_comparison_chart(scores_df, height=295):
 
 
 def interactive_curves_charts(pred_df, meta, height=300):
-    """Interactive 3-panel ROC, Precision-Recall, and Calibration curves replacing curves.png."""
     if go is None:
         return False
     y = pred_df["Class"].to_numpy()
@@ -348,7 +342,6 @@ def _symlog(arr):
 
 
 def interactive_residuals_charts(pred_df, height=315):
-    """Interactive 2-panel symlog regression diagnostics replacing residuals.png."""
     if go is None:
         return False
     y = pred_df["next_year_return"].to_numpy()
@@ -397,7 +390,6 @@ def interactive_residuals_charts(pred_df, height=315):
 
 
 def interactive_histograms(dev_df, height=285):
-    """Interactive 1%-99% feature histograms replacing histograms.png."""
     if go is None:
         return False
     cols = st.columns(2)
@@ -419,7 +411,6 @@ def interactive_histograms(dev_df, height=285):
 
 
 def interactive_boxes(dev_df, height=285):
-    """Interactive annual boxplots (without outlier dots) replacing boxes.png."""
     if go is None:
         return False
     cols = st.columns(2)
@@ -441,7 +432,6 @@ def interactive_boxes(dev_df, height=285):
 
 
 def interactive_correlation(corr_df, height=400):
-    """Interactive Spearman correlation heatmap replacing correlation.png."""
     if go is None:
         return False
     names = ["ROE", "ROIC", "returnOnAssets", "Profit Margin", "Debt to Assets", "currentRatio", "quickRatio", "Class"]

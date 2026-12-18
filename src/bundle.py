@@ -1,4 +1,3 @@
-"""Aynı koşuya ait dosyaların bütünlüğünü doğrula. Yalnız güvenilir modelleri açın."""
 import hashlib
 import json
 
@@ -34,7 +33,6 @@ def verify_models():
 def write_manifest():
     verify_models()
     hashes = {p.relative_to(RUN).as_posix(): digest(p) for p in paths()}
-    # Önceki modeller başka bir deneyin sonuçlarıyla eşleştirilmemeli.
     if not RUN_ID:
         expected = json.loads((MODELS/"baseline_hashes.json").read_text(encoding="utf8"))
         for name, signature in expected["results"].items():

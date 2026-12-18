@@ -1,4 +1,3 @@
-"""İkinci çalışma için sadece mali yıl ve önceki bilançoları kullanan girdiler."""
 import numpy as np
 import pandas as pd
 
@@ -33,7 +32,6 @@ def enrich(data):
 
 
 def target(y, years, method):
-    """Dönüşümün istatistikleri yalnız eğitim örnekleminden gelir."""
     if method == "log":
         return np.sign(y) * np.log1p(abs(y)), 0.
     if method == "center":

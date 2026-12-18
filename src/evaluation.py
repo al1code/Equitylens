@@ -1,4 +1,3 @@
-"""Kronolojik kıyas, model aileleri ve ölçütler."""
 import numpy as np
 from sklearn import metrics as m
 from sklearn.dummy import DummyClassifier, DummyRegressor
@@ -34,7 +33,6 @@ def folds(data, gap=0):
 
 
 def families():
-    # Küçük, önceden tanımlı aday listeleri. İlk koşu her zaman başlangıç ayarıdır.
     return {
         "Dummy": (DummyClassifier(strategy="prior"),False,[]),
         "Logistic": (LogisticRegression(max_iter=1200,solver="liblinear",random_state=SEED),True,

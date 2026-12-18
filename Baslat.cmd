@@ -3,11 +3,13 @@ setlocal
 cd /d "%~dp0"
 set "PYTHONUTF8=1"
 set "PY=.venv\Scripts\python.exe"
-if not exist "%PY%" if exist "..\work\venv\Scripts\python.exe" set "PY=..\work\venv\Scripts\python.exe"
 if not exist "%PY%" (
     py -3.14 -m venv .venv
     if errorlevel 1 goto fail
-    ".venv\Scripts\python.exe" -m pip install -r requirements.txt
+)
+"%PY%" -c "import streamlit, sklearn, pandas, plotly, matplotlib" >nul 2>&1
+if errorlevel 1 (
+    "%PY%" -m pip install -r requirements.txt
     if errorlevel 1 goto fail
 )
 if defined EQUITYLENS_RUN goto check
@@ -23,7 +25,11 @@ goto check
 "%PY%" restore.py
 if errorlevel 1 goto fail
 :check
-"%PY%" restore.py --check
+if /i "%~1"=="--check" (
+    "%PY%" restore.py --check
+) else (
+    "%PY%" restore.py --check-base
+)
 if errorlevel 1 goto fail
 if /i "%~1"=="--check" exit /b 0
 "%PY%" -m streamlit run app.py --server.headless false --server.port 8501

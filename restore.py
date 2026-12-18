@@ -1,4 +1,3 @@
-"""Kaydedilmiş iki modelle orijinal ZIP'ten yerel demo dosyalarını üretir."""
 import hashlib
 import argparse
 from zipfile import BadZipFile
@@ -54,13 +53,18 @@ if __name__=="__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--raw-only", action="store_true")
     mode.add_argument("--check", action="store_true")
+    mode.add_argument("--check-base", action="store_true")
     args = parser.parse_args()
     archive = args.archive or RAW/"archive.zip"
     if not args.archive and not archive.exists():
         archive = Path.home()/"Downloads/archive.zip"
     try:
-        if args.check:
+        if args.check or args.check_base:
             verify()
+            from src.data_processing import RUN_ID
+            if args.check and not RUN_ID:
+                from audit_direction import replay
+                replay()
         elif args.raw_only:
             prepare_raw(archive)
         else:
