@@ -12,12 +12,25 @@ ABD hisselerinin 2014–2018 yıllarındaki finansal göstergeleriyle izleyen ta
 
 **17 Aralık güncellemesi.** [Deney eki](report/deney_eki.md) · [Deney planı](docs/experiment_plan.md) · [Geliştirme ölçümleri](results/study_01/). İlk modeller korunuyor. Yeni karşılaştırmalar yalnız 2014–2017 verilerini kullandı. 2018 → 2019 daha önce görülmüş tarihsel dönemdir. Tüm göstergeler boşsa şirket ekranında tahmin sunulmaz.
 
+## Yeni model deneyi
+
+[İkinci çalışma](docs/study_02.md) kapsamındaki sonuçlar Model laboratuvarında, 2018 mali yılına ait hisse karşılaştırması Model tahmini ekranında yer alır. Kayıtlı sonuçları incelemek için ek paket gerekmez. Varsayılan modeller korunur.
+
+Ham veriler hazırsa ikinci deneyi bağımsız olarak tekrarlamak için aşağıdaki komutlar kullanılabilir.
+
+~~~powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-study.txt
+.\.venv\Scripts\python.exe research.py --history
+~~~
+
+Her çalıştırma ayrı bir `runs/research_*` klasörü oluşturur. `--history` olmadan yalnız geliştirme dönemi işlenir. Ek kütüphaneler kurulmadan çekirdek adayları denemek için `research.py --packages` kullanılabilir. Bu küçük deneyde birleşik modelin üyeleri de değişir. Varsayılan uygulama yalnızca `results/study_02` altındaki sabit karşılaştırmayı gösterir.
+
 ## Windows'ta hızlı açılış
 
 Bu yol iki güvenilir joblib dosyası, model metadatası ve sonuç tabloları bulunan paket içindir. Git kopyasında aşağıdaki tam üretim yolunu kullanın.
 
-1. Proje ZIP'ini normal bir klasöre çıkarın. Dosyaları arşivin içinden çalıştırmayın.
-2. [Kaggle veri setini](https://www.kaggle.com/datasets/cnic92/200-financial-indicators-of-us-stocks-20142018) indirin. İndirilenler klasöründe archive.zip varsa olduğu gibi bırakın. Başka konum kullanıyorsanız ZIP'i data/raw/archive.zip olarak koyun. Beş CSV zaten data/raw altında ise ZIP gerekmez.
+1. Proje ZIP'ini normal bir klasöre çıkarın. 
+2. [Kaggle veri setini](https://www.kaggle.com/datasets/cnic92/200-financial-indicators-of-us-stocks-20142018) indirin. 
 3. Baslat.cmd dosyasını açın. Proje ortamı mevcutsa onu kullanır. Yeni bir konumda Python 3.14 ve internet erişimiyle .venv oluşturur ve paketleri kurar. Hazır modeller varsa uygulamayı yeniden eğitmeden başlatır. Tarayıcı açılmazsa http://127.0.0.1:8501 adresine gidin. Sunucuyu durdurmak için komut penceresinde Ctrl+C kullanın.
 
 Yalnız kendi ürettiğiniz veya kaynağına güvendiğiniz joblib dosyalarını açın. Kaydedilmiş modeller Python 3.14.5, scikit-learn 1.9.1 ve NumPy 2.5.5 ile üretildi.

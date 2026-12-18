@@ -1,0 +1,11 @@
+{
+  "packages": [
+    "cat",
+    "xgb",
+    "lgb"
+  ],
+  "selected": {
+    "direction": "Annual-ExtraTrees-9",
+    "return": "Ridge-balanced"
+  }
+}

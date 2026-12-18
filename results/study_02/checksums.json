@@ -1,0 +1,16 @@
+{
+  "choice.json": "6751a1a06cb748d0e183e098b37c8a0289097baf6e6f569807e7ac18a99bb1b0",
+  "direction_Annual-ExtraTrees-9.joblib": "1f9b462e32e4f32e7ee352552104022a7d15405f14015dd28e385d4f7d6d0739",
+  "direction_Forest.joblib": "17975f1db92977f32865502ea09167a97e90bb284ec0d44852c8a08f657c397d",
+  "folds.csv": "089a0b534310e17381cdddd321e9ac56fbbf07e0031b2c2db6b01f7efef23d10",
+  "history.csv": "a8af3b8a6e5bbdfcf2f4305eed62b29cbc0402955117802ba41535662657e30c",
+  "original.joblib": "2dee622fe7c76e95a7180fefad87c16a60e4180839c2390d3fc838e4a64e737b",
+  "parameters.json": "ec41074c245f030fc1a28cdbd6518194587f23fbf999dd42394607ba32adb502",
+  "plus.joblib": "694e69ceb5b720bc0851c94c1f003ff89852ae532bb97cfa5276953fe9d9c263",
+  "predictions.csv": "cba16ed9933a68a0b77b87ca20f31de0e5f1018239ddedc67b865537a4fc24be",
+  "return_Median.joblib": "6eb20ece933051b093d98debcddcfaff5c9476a7540c6fbaeaf0e407cabb569d",
+  "return_Ridge-balanced.joblib": "fb5121bde44c6df1895b1e58cb563b13aa56035a6c34ac38b220f2f92c57b586",
+  "scale.joblib": "4c7a6ffdf4ed4c09682ac146f13cc1fd9fb230318c0bf306bf4541d29e6a8e26",
+  "summary.csv": "717c4e506392281b846dce63c6c5d11c09e1d226a48dc0282cbe9b892d23f84c",
+  "2018_Financial_Data.csv": "1a2b8e679ced373a08f4431faf7c78810cfb669bcc22dc2d9875869202d128f4"
+}
