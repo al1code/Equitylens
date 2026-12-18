@@ -1,6 +1,4 @@
-/EquityLens-*.zip
-/EquityLens-Asama-1-Inceleme.md
-/install-review.log
+/*.zip
 
 __pycache__/
 *.pyc

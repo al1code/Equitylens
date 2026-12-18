@@ -29,6 +29,7 @@ class TestUI(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertEqual(len(app.slider), 0)
         html_blob = "\n".join(el.value for el in app.get("html"))
+        self.assertIn("Stock<span>Trend</span>", html_blob)
         self.assertIn("el-pipeline", html_blob)
         self.assertIn("el-spotlight", html_blob)
         self.assertIn("el-conviction", html_blob)

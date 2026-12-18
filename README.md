@@ -8,6 +8,8 @@ Hisse senetlerinin finansal göstergelerinden sonraki yılın fiyat yönünü in
 
 **Öğrenciler:** Ali Kemal Dilek (1306230043), Göktuğ Doğan (1306220120)
 
+[GitHub deposu](https://github.com/al1code/StockTrend) · [Kurulum](#kurulum-ve-çalıştırma) · [Teknik sonuçlar](docs/teknik_sonuclar.md)
+
 ## Problem ve veri seti
 
 Proje, ABD şirketlerinin finansal göstergelerini kullanarak sonraki takvim yılındaki fiyat değişiminin pozitif olup olmadığını sınıflandırır. Ayrıca fiyat değişim yüzdesi için regresyon modellerini karşılaştırır.
@@ -56,30 +58,30 @@ Bu çalışma tarihsel araştırmadır; canlı piyasa verisi veya yatırım öne
 
 ## Kurulum ve çalıştırma
 
-Python 3.14 ve proje kök dizininde terminal kullanın.
+Python 3.14 kullanın. Önce [Kaggle veri setini](https://www.kaggle.com/datasets/cnic92/200-financial-indicators-of-us-stocks-20142018) indirin. ZIP dosyasını açmadan `data/raw/archive.zip` olarak kaydedin. Alternatif olarak beş özgün CSV dosyasını doğrudan `data/raw/` altına koyabilirsiniz. Ham veri depoda bulunmaz.
+
+Proje klasöründe PowerShell açın. Aşağıdaki komutlar hazır modellerle ilk kurulum içindir. Yalnızca güvendiğiniz kaynaktan alınmış joblib dosyalarını yükleyin.
 
 ```powershell
 py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe restore.py
+.\.venv\Scripts\python.exe restore.py --check
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Uygulamayı `http://localhost:8501` adresinde açın. macOS/Linux'ta sanal ortamı `python3.14 -m venv .venv` ile oluşturup `.venv/bin/python -m pip` ve `.venv/bin/python -m streamlit run app.py` komutlarını kullanın.
+Uygulamayı [yerel sunucuda](http://127.0.0.1:8501) açın. Sonraki açılışlarda yalnız son komut yeterlidir. macOS ve Linux için ilk komutta `python3.14 -m venv .venv`, diğer komutlarda yorumlayıcı olarak `.venv/bin/python` kullanın.
 
-## Veriyi hazırlama ve modelleri eğitme
+## İsteğe bağlı yeniden eğitim
 
-Ham veriyi Kaggle'dan indirip `data/raw/archive.zip` konumuna koyun. Hazır model dosyalarıyla veriyi ve uygulama çıktısını oluşturmak için:
-
-```powershell
-.\.venv\Scripts\python.exe restore.py
-```
-
-Modelleri ham veriden yeniden eğitmek için arşivi `data/raw/archive.zip` içine koyduktan sonra:
+İlk kurulumun ardından ana karşılaştırmayı tekrarlamak için aşağıdaki komutları kullanın. Her çalışma sonuçları ayrı bir `runs/` klasörüne yazar. Ana sayfanın sabit sonuçları korunur.
 
 ```powershell
 .\.venv\Scripts\python.exe restore.py --raw-only
 .\.venv\Scripts\python.exe train.py
 ```
+
+`train.py` temel Random Forest ve regresyon deneyini çalıştırır. `direction.py` ana sayfadaki Extra Trees seçimini tekrarlar. `calibrate.py` varsayılan yön arşivini kullanarak olasılık dönüşümünü ve Huber karşılaştırmasını üretir. `research.py --history` ile yapılan ek karşılaştırma için `requirements-study.txt` gerekir. Notebook çalıştırmak için aynı ortama `nbclient` ve `ipykernel` kurun.
 
 ## Testler
 

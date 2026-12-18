@@ -61,7 +61,7 @@ def skin():
 
 def brand():
     st.html(
-        '<div class="el-brand"><span class="el-logo">▂▅▇</span><div>Equity<span>Lens</span></div></div>'
+        '<div class="el-brand"><span class="el-logo">▂▅▇</span><div>Stock<span>Trend</span></div></div>'
         '<div class="el-mini"><span><i class="el-live-dot"></i>ABD HİSSELERİ / ML</span><span>TERMİNAL</span></div>'
     )
 

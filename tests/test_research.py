@@ -54,6 +54,21 @@ class TestResearch(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare(pd.DataFrame(rows[1:]))
 
+    def test_export_line_endings_and_tamper(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from src.bundle import digest
+        from src.research_ui import matches_export
+        with TemporaryDirectory() as folder:
+            f = Path(folder)/"result.csv"
+            f.write_bytes(b"score\r\n0.51\r\n")
+            checksum = digest(f)
+            self.assertTrue(matches_export(f,checksum))
+            f.write_bytes(b"score\n0.51\n")
+            self.assertTrue(matches_export(f,checksum))
+            f.write_bytes(b"score\n0.52\n")
+            self.assertFalse(matches_export(f,checksum))
+
     def test_frozen_comparison(self):
         directory = ROOT/"results/study_02"
         if not (directory/"checksums.json").exists():

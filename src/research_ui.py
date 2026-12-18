@@ -1,4 +1,5 @@
 import json
+import hashlib
 import pandas as pd
 import streamlit as st
 from src.data_processing import ROOT
@@ -7,10 +8,20 @@ from src.bundle import digest
 research_dir = ROOT/"results/study_02"
 
 
+def matches_export(path, expected):
+    """Git LF, özgün Windows dışa aktarımı CRLF kullanabilir."""
+    if digest(path) == expected:
+        return True
+    if path.suffix not in {".csv", ".json"}:
+        return False
+    raw = path.read_bytes()
+    return b"\r" not in raw and hashlib.sha256(raw.replace(b"\n", b"\r\n")).hexdigest() == expected
+
+
 @st.cache_data(show_spinner=False)
 def _check_files(stamp):
     hashes = json.loads((research_dir/"checksums.json").read_text(encoding="utf8"))
-    return all(digest(research_dir/name)==hashes[name] for name,_,_ in stamp if name!="checksums.json")
+    return all(matches_export(research_dir/name,hashes[name]) for name,_,_ in stamp if name!="checksums.json")
 
 
 def research_available():
