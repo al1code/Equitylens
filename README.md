@@ -8,7 +8,9 @@ Hisse senetlerinin finansal göstergelerinden sonraki yılın fiyat yönünü in
 
 **Öğrenciler:** Ali Kemal Dilek (1306230043), Göktuğ Doğan (1306220120)
 
-[GitHub deposu](https://github.com/al1code/StockTrend) · [Kurulum](#kurulum-ve-çalıştırma) · [Teknik sonuçlar](docs/teknik_sonuclar.md)
+[GitHub deposu](https://github.com/al1code/StockTrend) · [Proje raporu (PDF)](report/report.pdf) · [Kurulum](#kurulum-ve-çalıştırma) · [Teknik sonuçlar](docs/teknik_sonuclar.md)
+
+![StockTrend tahmin terminalinde AAPL için 2019 yön tahmini ve gerçekleşen fiyat değişimi](docs/stocktrend.png)
 
 ## Problem ve veri seti
 
@@ -26,6 +28,19 @@ Veri seti: [200+ Financial Indicators of US Stocks (2014–2018), Kaggle](https:
 
 ## Model performansı ve karşılaştırma
 
+### 2019 için yön tahminleri
+
+2018 finansal verilerini kullanarak 4.392 hissenin 2019 fiyat yönünü değerlendirdik. Ana ekranda [Extra Trees](results/study_03/history.json), senaryo analizinde [Random Forest](models/model_metadata.json) kullanılıyor.
+
+| Model | Doğruluk | Dengeli doğruluk | Makro F1 | ROC-AUC |
+|---|---:|---:|---:|---:|
+| Random Forest | %66,55 | **%67,16** | 0,6447 | 0,7264 |
+| Extra Trees | **%70,86** | %65,72 | **0,6575** | **0,7432** |
+
+Extra Trees 3.112 doğru kararla her hisseye yükseliş öngören kuralı (%69,19) 73 doğru karar farkla geçti. Random Forest yatay seyreden veya düşen hisselerin 930’unu, Extra Trees ise 708’ini doğru belirledi. Proje geliştirilirken 2019 sonuçları da incelendiği için bu tablo tarihsel bir karşılaştırma sunuyor.
+
+### İlk sınıflandırma deneyi
+
 Sınıflandırma modelleri, her yıl yalnızca önceki yıllarla eğitilen 2015–2017 kronolojik doğrulama dilimlerinde karşılaştırıldı. Aşağıdaki değerler optimize edilmiş ayarların ortalama dengeli doğruluğu ve yıllar arasındaki standart sapmasıdır.
 
 | Algoritma | Dengeli doğruluk (ortalama ± std.) |
@@ -39,7 +54,9 @@ Sınıflandırma modelleri, her yıl yalnızca önceki yıllarla eğitilen 2015�
 
 Random Forest bu doğrulama ölçütünde en yüksek ortalamayı verdi. Yıllar arasında performansın değişmesi ve en iyi ortalamanın sınırlı olması, tek bir skorun tüm dönemlerde aynı başarıyı garanti etmediğini gösteriyor. Ayrıntılar: [sınıflandırma karşılaştırması](results/model_comparison.csv).
 
-Regresyon modelleri sonraki yılın fiyat değişimini yüzde puan cinsinden tahmin etti. Kronolojik doğrulamadaki ortalama mutlak hata (MAE) şöyledir:
+### Regresyon deneyleri
+
+İlk karşılaştırmada regresyon modelleri sonraki yılın fiyat değişimini yüzde puan cinsinden tahmin etti. Kronolojik doğrulamadaki ortalama mutlak hata (MAE) şöyledir:
 
 | Algoritma | MAE (yüzde puan) |
 |---|---:|
@@ -50,9 +67,9 @@ Regresyon modelleri sonraki yılın fiyat değişimini yüzde puan cinsinden tah
 | Ridge | 4.114,60 |
 | Linear Regression | 4.136,05 |
 
-Medyan referansı ve Gradient Boosting en düşük doğrulama hatalarını verdi; regresyon modellerinin hiçbiri bu veri üzerinde fiyat değişimi tahmininde belirgin bir üstünlük sağlamadı. Ayrıntılar: [regresyon karşılaştırması](results/regression_cv.csv).
+[İlk karşılaştırmada](results/regression_cv.csv) en düşük doğrulama hatasını eğitim medyanı verdi. [Ek deneyde](results/refine/summary.csv) genişletilmiş girdiler ve işareti koruyan logaritmik hedef dönüşümüyle Ridge (α = 5.000) aynı doğrulama döneminde MAE’yi 181,41’den 179,59 yüzde puana indirdi.
 
-Ana uygulamadaki Extra Trees modeli, 2019 tarihsel döneminde %70,86 doğruluk ve %65,72 dengeli doğruluk elde etti ([ölçümler](results/study_03/history.json)). Bu dönem proje çalışmaları sırasında ayrıca incelendiğinden sonuç bağımsız, daha önce görülmemiş bir ileri dönem testi olarak yorumlanmamalıdır.
+[2019 değerlendirmesinde](results/refine/history.csv) bu Ridge modelinin MAE değeri 39,90, medyanınki 39,89 yüzde puandı. [Huber regresyonu](results/calibration/metrics.csv) 2019’da 38,75 yüzde puana ulaştı ancak önceki iki yılda medyanı geçemedi. Bu nedenle terminalde fiyat değişiminin büyüklüğü için tahmin sunulmuyor.
 
 Bu çalışma tarihsel araştırmadır; canlı piyasa verisi veya yatırım önerisi sunmaz. Veri açıklama tarihleri ve şirketlerin geçmiş dönemlerdeki sürekliliği doğrulanamadığından sonuçlar gerçek zamanlı performans kanıtı değildir.
 
@@ -97,5 +114,5 @@ Uygulamayı [yerel sunucuda](http://127.0.0.1:8501) açın. Sonraki açılışla
 - `results/` — Model değerlendirme ve deney çıktıları
 - `notebooks/` — Analiz defterleri
 - `tests/` — Otomatik testler
-- `report/` — Proje raporu ve ekleri
-- `docs/` — Metodoloji, veri sözlüğü ve teknik çalışma rehberi
+- `report/` — [StockTrend proje raporu (PDF)](report/report.pdf)
+- `docs/` — Metodoloji, veri sözlüğü, teknik sonuçlar ve uygulama ekran görüntüsü

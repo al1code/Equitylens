@@ -21,8 +21,8 @@ model_comparison.csv içindeki mean ve std doğrulama dilimlerinin ortalama ve n
 - [Scikit-learn, veri sızıntısı](https://scikit-learn.org/stable/common_pitfalls.html)
 - [Scikit-learn, permütasyon önemi](https://scikit-learn.org/stable/modules/permutation_importance.html)
 
-## 17 Aralık güncellemesi
+## Duyarlılık deneyleri
 
-[Önceden tanımlı deneyler](experiment_plan.md) ve [sonuçları](../report/deney_eki.md) orman duyarlılığını, veri kapsamını ve dayanıklı regresyonu ele alır. Referans 2018 → 2019 dönemi yeni deneylerde seçim için kullanılmaz. Yeni bir dış dönem gerekir.
+[Deney planı](experiment_plan.md) veri kapsamını ve model duyarlılığını ele alır. [Sınıflandırma](../results/study_01/classification.csv) ve [regresyon](../results/study_01/regression.csv) sonuçları her doğrulama yılı için ayrı kaydedildi. Referans 2018 → 2019 dönemi yeni deneylerde seçim için kullanılmaz. Yeni bir dış dönem gerekir.
 
 Her aday bir sklearn clone kopyası alır. Eğitim öncesi 221 finansal başlık src/financial_columns.json ile doğrulanır. Her yeni runs/ klasöründe classification_candidates.json ve regression_candidates.json dosyaları results/ altındadır. delta, aday ortalaması eksi başlangıç ortalamasıdır. gap, ortalama eğitim skoru eksi ortalama doğrulama skorudur. MAE için daha düşük değer daha iyidir. Süreler saniyedir. manifest.json temel dosyaların SHA-256 özetlerini saklar. Sunumda gözlenen finansal gösterge yoksa skor gizlenir. Geçmiş deneyin referans kayıtları korunur.

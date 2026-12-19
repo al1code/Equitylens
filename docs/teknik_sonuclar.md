@@ -1,4 +1,4 @@
-# StockTrend · Teknik sonuçlar ve rapor kontrolü
+# StockTrend · Teknik sonuçlar
 
 ## Hangi sonuç hangi modele ait?
 
@@ -29,9 +29,10 @@ Ana sayfada [ayrı bir deneyle](../results/study_03/summary.csv) seçilen Extra 
 
 [İlk regresyon karşılaştırmasında](../results/regression_cv.csv) eğitim medyanı en düşük doğrulama MAE değerini aldı. 2019'da medyanın ortalama mutlak hatası 39,89 yüzde puan, Huber regresyonunun 38,75 yüzde puandır. Huber önceki iki yılda medyanı geçemedi ve 2019 R² değeri −0,0496 oldu. Uygulamada şirkete özgü değişim tahmini sunulmaz.
 
-## Rapor yenilenirken
+## Bulguların yorumu
 
-- Eski PDF ve TeX dosyalarında önceki proje adı ve temel model çalışması bulunur. Yeni başlık StockTrend olmalıdır. Ana sayfa sonuçları ve yukarıdaki iki ayrı hata matrisi korunmalıdır.
-- Özgün önem grafikleri Random Forest modeline aittir. Bu grafiklerden Extra Trees için özellik önem sırası çıkarılmamalıdır.
-- 2019 daha önce incelenmiş bir tarihsel dönemdir. Açıklama tarihleri, geriye dönük düzeltmeler ve şirket kimlikleri doğrulanamadığı için sonuçlar yeni yıllarda aynı başarının sağlanacağını göstermez.
-- [Gecikmeli bilanço deneyi](../results/direction_lag.csv) yalnız iki yılda da gözlenebilen şirketleri kapsar. Bu alt örneklem ana test havuzundan ayrıdır.
+[StockTrend raporunun](../report/report.pdf) 6. sayfasındaki hata matrislerine göre Extra Trees, Random Forest’a kıyasla yükselen hisselerde 411 fazla, diğer sınıfta 222 daha az doğru karar verdi. Toplamda 189 ek doğru karara ulaştı. İki sınıfın başarı oranlarına eşit ağırlık verildiğinde Random Forest öne çıktı.
+
+[Skor sıralamasında](../results/study_03/predictions.csv) en düşük skorlu 440 hissenin 175’i (%39,8), en yüksek skorlu 440 hissenin 414’ü (%94,1) yükseldi. Bu oranlar 2019’da gruplar içinde gerçekleşen yükseliş sıklığını gösterir. Rapordaki [değişken önemleri](../results/importance.csv) yalnızca Random Forest için hesaplandı.
+
+2019 proje geliştirilirken de incelendi. Finansal tabloların ilk yayımlanma tarihleri ve sonraki düzeltmeler doğrulanamadığı için yeni yıllardaki başarıyı ek testlerle ölçmek gerekir. [Gecikmeli bilanço deneyinde](../results/direction_lag.csv) aynı hisse kodu ve sektörle iki yıl üst üste gözlenen 4.374 hissede dengeli doğruluk, 2018 bilançosuyla %64,09 ve bir yıl önceki bilançoyla %63,38 oldu.
